@@ -1,0 +1,6 @@
+.venv/
+.tools/
+upstream/
+__pycache__/
+.pytest_cache/
+results/quick/

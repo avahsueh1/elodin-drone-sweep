@@ -1,0 +1,62 @@
+{
+  "backend": "standalone-numpy-fallback",
+  "upstream_commit": "d76a3731086ff5cdf1d5b1aeb518f66177bb63e3",
+  "seed": 20261109,
+  "gains": [
+    0.1,
+    0.2,
+    0.3,
+    0.5,
+    0.7,
+    1.0,
+    1.3,
+    1.6,
+    2.0,
+    2.5,
+    3.0,
+    3.5,
+    4.0
+  ],
+  "strengths": [
+    0.4,
+    0.5,
+    0.6000000000000001,
+    0.7000000000000001,
+    0.8,
+    0.9000000000000001,
+    1.0,
+    1.1,
+    1.2000000000000002,
+    1.3000000000000003,
+    1.4000000000000004,
+    1.5000000000000004,
+    1.6
+  ],
+  "trials_per_cell": 32,
+  "total_trials": 5408,
+  "seconds": 6,
+  "control_hz": 300,
+  "physics_hz": 900,
+  "failure_criteria": {
+    "rate_vector_rms_after_1s_rad_s": 0.25,
+    "tilt_deg": 75,
+    "ground_z_m": 0
+  },
+  "reason_counts": {
+    "ground": 1614,
+    "tilt": 0,
+    "tracking": 931,
+    "invalid": 0
+  },
+  "nominal_failures": 0,
+  "nominal_trials": 32,
+  "python": "3.13.9",
+  "numpy": "2.3.4",
+  "matplotlib": "3.10.7",
+  "source_sha256": {
+    "model.py": "2befc49773131bcba05cdd13eca89cbd31b3685bc1a88b34e772d5f9ab79e2e8",
+    "sweep.py": "b8a828d357e7cd4f5e6bd66946ed8a3fb18083c72e95be0b1d22eba24f4017c5",
+    "vendor/elodin/motor_thrust_curve.csv": "a5306ffe9bd684760c8f920c4016838bf913279e53cc969263abe970dbbc8f03"
+  },
+  "wall_seconds": 29.93
+}

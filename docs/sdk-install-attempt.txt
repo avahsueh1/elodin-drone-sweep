@@ -1,0 +1,83 @@
+  × No solution found when resolving dependencies:
+  ╰─▶ Because only the following versions of elodin are available:
+          elodin==0.1.0
+          elodin==0.1.1
+          elodin==0.1.2
+          elodin==0.1.3
+          elodin==0.1.4
+          elodin==0.1.5
+          elodin==0.1.6
+          elodin==0.1.7
+          elodin==0.1.8
+          elodin==0.3.14
+          elodin==0.3.15
+          elodin==0.3.16
+          elodin==0.3.17
+          elodin==0.3.18
+          elodin==0.3.20
+          elodin==0.3.21
+          elodin==0.3.22
+          elodin==0.3.23
+          elodin==0.3.24
+          elodin==0.3.25
+          elodin==0.3.26
+          elodin==0.3.27
+          elodin==0.3.28
+          elodin==0.3.29
+          elodin==0.3.32
+          elodin==0.4.0
+          elodin==0.4.1
+          elodin==0.5.0
+          elodin==0.7.1
+          elodin==0.7.2
+          elodin==0.7.4
+          elodin==0.8.0
+          elodin==0.9.0
+          elodin==0.10.0
+          elodin==0.10.1
+          elodin==0.11.0
+          elodin==0.11.1
+          elodin==0.11.2
+          elodin==0.11.3
+          elodin==0.11.4
+          elodin==0.12.0
+          elodin==0.12.1
+          elodin==0.12.2
+          elodin==0.12.3
+          elodin==0.13.0
+          elodin==0.13.1
+          elodin==0.13.2
+          elodin==0.13.3
+          elodin==0.14.1
+          elodin==0.14.2
+          elodin==0.15.0
+          elodin==0.15.1
+          elodin==0.15.2
+          elodin==0.15.3
+          elodin==0.15.4
+          elodin==0.15.5
+          elodin==0.16.0
+          elodin==0.16.1
+          elodin==0.16.2
+          elodin==0.17.0
+          elodin==0.17.1
+          elodin==0.17.2
+          elodin==0.17.3
+          elodin==0.18.0
+          elodin==0.19.0
+          elodin==0.19.1
+          elodin==0.19.2
+          elodin==0.20.0
+          elodin==0.21.0
+      and elodin<=0.5.0 was yanked, we can conclude that elodin<=0.5.0 cannot
+      be used.
+      And because elodin>=0.7.1 has no wheels with a matching platform tag
+      (e.g., `win_amd64`) and you require elodin, we can conclude that your
+      requirements are unsatisfiable.
+
+      hint: Pre-releases are available for `elodin` in the requested
+      range (e.g., 0.16.0a5), but pre-releases weren't enabled (try:
+      `--prerelease=allow`)
+
+      hint: Wheels are available for `elodin` (v0.21.0) on the following
+      platforms: `manylinux_2_39_x86_64`, `macosx_11_0_arm64`
