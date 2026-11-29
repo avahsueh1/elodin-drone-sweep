@@ -1,4 +1,4 @@
-# Native SDK experiment (implementation in progress)
+# Native SDK experiment
 
 This directory executes the actual Elodin Python SDK (`elodin==0.21.0`) with
 `World.to_jax`, JAX CPU compilation, and Elodin's `six_dof` integrator. It does
@@ -12,7 +12,7 @@ The loader refuses to patch if the expected expression does not occur once.
 On a supported Linux host (Ubuntu 24.04 x86-64 was used for earlier SDK tests):
 
 ```sh
-python -m pip install -r native/requirements.in
+python -m pip install -r native/requirements-lock.txt
 python -m pytest native/tests native/vendor/drone/test_util.py -q
 python native/run.py --quick
 python native/run.py
@@ -45,6 +45,13 @@ The integrator continues after crossing, but post-impact states are not physical
 Any nonfinite state invalidates the campaign rather than being silently dropped.
 Before/after continuous tracking comparisons use only pairs without ground
 crossing in either variant; this is a selected subgroup, not all-flight performance.
+
+The quick campaign and all 10 native/source utility checks passed on Linux:
+[validation run](https://github.com/avahsueh1/elodin-drone-sweep/actions/runs/46221586978).
+Checks cover seed-zero agreement with the upstream gyro, deterministic replay,
+distinct-noise seeds, near-freefall at zero motor strength, and nominal
+900/1800 Hz physics timestep convergence with sensor noise disabled. They do
+not establish timestep convergence across the entire failure boundary.
 
 The broad original NumPy fallback results remain in `results/full` and are not
 overwritten or relabeled as native results. Different gyro filtering/noise and
