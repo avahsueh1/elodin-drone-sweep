@@ -125,7 +125,9 @@ def gyro(
 ) -> tuple[sensors.GyroLPFDelay, sensors.Gyro]:
     # Same body-frame measurement, covariance, and Biquad filter as upstream.
     noise = sensors.Noise(seed.astype(jnp.uint32), 0, 0.001, 0.001)
-    measured = noise.sample(p.angular().inverse() @ v.angular(), bias, tick)
+    measured = p.angular().inverse() @ v.angular()
+    if config.Config.GLOBAL.sensor_noise:
+        measured = noise.sample(measured, bias, tick)
     lpf = filter.BiquadLPF(
         params.INS_GYRO_FILTER, 1 / config.Config.GLOBAL.fast_loop_time_step
     )
@@ -139,7 +141,9 @@ def envelope(p: el.WorldPos, v: el.WorldVel, old: Envelope) -> Envelope:
     tilt = jnp.arccos(
         jnp.clip((p.angular() @ jnp.array([0.0, 0.0, 1.0]))[2], -1.0, 1.0)
     )
-    finite = jnp.all(jnp.isfinite(p.vector())) & jnp.all(jnp.isfinite(v.vector()))
+    finite = jnp.all(jnp.isfinite(jax.tree_util.tree_leaves(p)[0])) & jnp.all(
+        jnp.isfinite(jax.tree_util.tree_leaves(v)[0])
+    )
     return jnp.array(
         [
             jnp.minimum(old[0], z),
@@ -183,8 +187,9 @@ def advance(clock: Clock) -> Clock:
     return clock + 1 / CONTROL_HZ
 
 
-def build(variant, profile, substeps=3, upstream_gyro=False):
+def build(variant, profile, substeps=3, upstream_gyro=False, sensor_noise=True):
     cfg = configure(substeps)
+    cfg.sensor_noise = sensor_noise
     plan = jnp.asarray(PROFILES[profile])
 
     @el.map
@@ -240,8 +245,8 @@ def initial_state(sim, trial_params, seed, euler, body_rate, velocity, height):
     vel = el.SpatialMotion(angular=quat @ body_rate, linear=velocity)
     state = sim.set(sim.state, "trial_params", "drone", trial_params)
     state = sim.set(state, "trial_seed", "drone", seed)
-    state = sim.set(state, "world_pos", "drone", pos.vector())
-    state = sim.set(state, "world_vel", "drone", vel.vector())
+    state = sim.set(state, "world_pos", "drone", jax.tree_util.tree_leaves(pos)[0])
+    state = sim.set(state, "world_vel", "drone", jax.tree_util.tree_leaves(vel)[0])
     state = sim.set(state, "envelope", "drone", jnp.array([height, 0.0, 0.0, 0.0]))
     return state
 

@@ -43,7 +43,9 @@ def test_zero_thrust_falls_under_gravity():
 
 def test_physics_substeps_converge_at_nominal_setting():
     args = ex.trial_inputs(np.ones(1), np.ones(1), np.array([0]), 123)
-    a = ex.make_runner(ex.build("after", "pitch", 3), 600)(*args)
-    b = ex.make_runner(ex.build("after", "pitch", 6), 600)(*args)
+    # Changing sensor sample rate changes a white-noise realization. Isolate
+    # numerical timestep effects by disabling measurement noise in this check.
+    a = ex.make_runner(ex.build("after", "pitch", 3, sensor_noise=False), 600)(*args)
+    b = ex.make_runner(ex.build("after", "pitch", 6, sensor_noise=False), 600)(*args)
     np.testing.assert_allclose(np.asarray(a[2]), np.asarray(b[2]), atol=0.03)
     np.testing.assert_allclose(np.asarray(a[3]), np.asarray(b[3]), atol=0.05)
