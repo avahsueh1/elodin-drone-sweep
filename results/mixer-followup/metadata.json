@@ -1,0 +1,202 @@
+{
+  "seed": 20261129,
+  "trials_per_profile_variant": 32,
+  "total_flights": 320,
+  "profiles": {
+    "original": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.2,
+        0.1,
+        0.8
+      ],
+      [
+        -0.2,
+        0.1,
+        -0.8
+      ],
+      [
+        0.2,
+        -0.1,
+        0.8
+      ],
+      [
+        -0.2,
+        -0.1,
+        -0.8
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "small_yaw": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.2,
+        0.1,
+        0.2
+      ],
+      [
+        -0.2,
+        0.1,
+        -0.2
+      ],
+      [
+        0.2,
+        -0.1,
+        0.2
+      ],
+      [
+        -0.2,
+        -0.1,
+        -0.2
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "held_yaw": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.2,
+        0.1,
+        0.8
+      ],
+      [
+        -0.2,
+        0.1,
+        0.8
+      ],
+      [
+        0.2,
+        -0.1,
+        0.8
+      ],
+      [
+        -0.2,
+        -0.1,
+        0.8
+      ],
+      [
+        0.0,
+        0.0,
+        0.8
+      ]
+    ],
+    "yaw_only": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.8
+      ],
+      [
+        0.0,
+        0.0,
+        -0.8
+      ],
+      [
+        0.0,
+        0.0,
+        0.8
+      ],
+      [
+        0.0,
+        0.0,
+        -0.8
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "roll_pitch_only": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.2,
+        0.1,
+        0.0
+      ],
+      [
+        -0.2,
+        0.1,
+        0.0
+      ],
+      [
+        0.2,
+        -0.1,
+        0.0
+      ],
+      [
+        -0.2,
+        -0.1,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ]
+  },
+  "execution": "Elodin World.to_jax, JAX CPU, scan observer",
+  "code_commit": "bb98c3dcf3aa8815604989dffe2d97f86febd25c",
+  "paired_inputs_sha256": "0a1a367cea8116de566e80fffa0da0e926c269f8dd5b81be2bc2b173c16ed91d",
+  "trace_columns": [
+    "roll_rate",
+    "pitch_rate",
+    "yaw_rate",
+    "roll_input",
+    "pitch_input",
+    "yaw_input",
+    "throttle",
+    "pwm1",
+    "pwm2",
+    "pwm3",
+    "pwm4",
+    "torque1",
+    "torque2",
+    "torque3",
+    "torque4",
+    "min_z",
+    "peak_tilt",
+    "ground",
+    "nonfinite",
+    "z"
+  ],
+  "trace_time": "Row k: command at k/300 seconds; state after integration to (k+1)/300 seconds",
+  "max_diagnostic_linear_thrust_discrepancy": 8.881784197001252e-16,
+  "torque_coefficient": 9.819233845300159e-11,
+  "rpm_bounds": [
+    3414.0,
+    29215.0
+  ],
+  "optimistic_yaw_torque_bound_Nm": 0.0826642834514925,
+  "optimistic_yaw_acceleration_bound_rad_s2": 0.41332141725746246,
+  "minimum_1_6_rad_s_reversal_seconds": 3.871079342117281
+}

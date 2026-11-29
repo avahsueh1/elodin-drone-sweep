@@ -1,5 +1,8 @@
 # Native SDK validation and paired mixer experiment
 
+The subsequently completed [mixer follow-up](mixer-followup.md) investigates
+the yaw failures and records axis-specific histories and allocation headroom.
+
 Completed November 28, 2026 (America/Los_Angeles).
 
 ## Evidence

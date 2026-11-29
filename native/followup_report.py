@@ -118,6 +118,7 @@ def report(out):
             title=f"Throttle {throttle:g}; requested pitch 0.1",
             xlabel="Requested yaw (normalized)",
             ylabel="Allocated roll (normalized)",
+            ylim=(0, 0.22),
         )
         ax.legend()
         ax.grid(alpha=0.2)

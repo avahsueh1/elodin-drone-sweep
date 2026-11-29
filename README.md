@@ -4,7 +4,21 @@ A reproducible rate-control study using the actual Elodin Python SDK, with paire
 
 This uses `World.to_jax` and Elodin's `six_dof` integrator. The native Monte Carlo CLI, Cranelift backend, and hardware have not been validated here.
 
-## Results
+## Follow-up: explaining yaw failure and mixer behavior
+
+A separate [320-flight diagnostic experiment](docs/mixer-followup.md) and 882
+identical-input mixer evaluations completed with **12 checks passing**.
+The original one-second yaw reversals are faster than the model can deliver:
+even its optimistic nominal torque bound requires 3.87 seconds. Reducing yaw
+commands to ±0.2 rad/s makes all 32 paired trials pass in both variants.
+
+The fix primarily preserves roll/pitch allocation under excess yaw demand.
+For original stress at nominal settings, roll/pitch RMS improves 4.64%, while
+ticks with common allocation scaling fall from 79.12% to 0.88%. Held-yaw trials
+show the tradeoff: better roll/pitch but slightly worse yaw tracking. These
+new results use fresh seeds and do not replace the original campaign below.
+
+## Original paired sweep results
 
 Seven PID multipliers x seven motor-strength multipliers x 16 seeds x two six-second maneuvers x two mixer variants. Every before/after pair shares its initial conditions and gyro noise. The thresholds and maneuvers were fixed before inspecting results.
 

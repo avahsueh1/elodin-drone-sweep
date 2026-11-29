@@ -1,5 +1,9 @@
 # Native SDK experiment
 
+The [mixer diagnostic follow-up](../docs/mixer-followup.md) adds axis-specific
+histories, headroom measurements, five controlled flight profiles, and an
+identical-input mixer comparison. Run `python native/followup.py` on Linux.
+
 This directory executes the actual Elodin Python SDK (`elodin==0.21.0`) with
 `World.to_jax`, JAX CPU compilation, and Elodin's `six_dof` integrator. It does
 not call the native `elodin monte-carlo` CLI or the Cranelift backend.
