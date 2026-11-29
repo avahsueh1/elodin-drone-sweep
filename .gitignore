@@ -4,3 +4,6 @@ upstream/
 __pycache__/
 .pytest_cache/
 results/quick/
+contributions/
+results/native-quick/
+results/native-smoke/

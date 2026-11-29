@@ -1,0 +1,51 @@
+# Native SDK experiment (implementation in progress)
+
+This directory executes the actual Elodin Python SDK (`elodin==0.21.0`) with
+`World.to_jax`, JAX CPU compilation, and Elodin's `six_dof` integrator. It does
+not call the native `elodin monte-carlo` CLI or the Cranelift backend.
+
+The drone source snapshot in `vendor/drone` is from upstream commit
+`7776840bfb930104bbc4139759ef13c2d985e718`. The before variant is unchanged;
+the after variant applies exactly the one-line sign fix in PR #1014 in memory.
+The loader refuses to patch if the expected expression does not occur once.
+
+On a supported Linux host (Ubuntu 24.04 x86-64 was used for earlier SDK tests):
+
+```sh
+python -m pip install -r native/requirements.in
+python -m pytest native/tests native/vendor/drone/test_util.py -q
+python native/run.py --quick
+python native/run.py
+```
+
+Full design: 7 PID multipliers x 7 motor-strength multipliers x 16 seeds x
+2 maneuvers x 2 mixer versions = 3,136 six-second flights. Quick mode runs 144.
+Parameters, seeds, input hashes, source hashes, dependency versions, raw rows,
+paired comparisons, and plots are saved under `results/native` for a full run.
+
+The six-second pitch maneuver matches the original study. A separately specified
+yaw-stress maneuver adds alternating ±0.8 rad/s yaw commands with small roll
+and pitch commands. Both designs are fixed before inspecting the results.
+The objective is to measure outcomes, not to assume the fix improves every flight.
+
+The example's EDU-450 dynamics, rate PID, mixer, RPM response, thrust curve,
+gyro-noise covariance/bias drift and gyro filter are retained. Experiment code
+adds per-trial gain/thrust multipliers and seed inputs. The throttle is 0.4,
+initial height is N(10, 0.2²) m, initial Euler components are N(0, (3°)²),
+body rates N(0, 0.15²) rad/s and world linear velocities N(0, 0.1²) m/s.
+The same trial index reuses initial conditions and gyro noise across parameter
+cells, profiles, and mixer variants. Trials within each cell have distinct seeds.
+There is no outer attitude controller, altitude hold, MEKF update, or contact model.
+
+Failure is latched ground crossing (z <= 0), tilt >75°, or rate-vector RMS
+tracking error >0.25 rad/s after the first second. Envelope checks run at every
+900 Hz physics substep. Tracking and motor-bound saturation metrics exclude
+post-ground-crossing data; a trial with ground crossing already counts as failed.
+The integrator continues after crossing, but post-impact states are not physical.
+Any nonfinite state invalidates the campaign rather than being silently dropped.
+Before/after continuous tracking comparisons use only pairs without ground
+crossing in either variant; this is a selected subgroup, not all-flight performance.
+
+The broad original NumPy fallback results remain in `results/full` and are not
+overwritten or relabeled as native results. Different gyro filtering/noise and
+integration make this a new experiment, not a claim of numerical parity.
