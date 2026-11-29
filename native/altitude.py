@@ -39,7 +39,20 @@ class Altitude(el.Archetype):
     height_control: Diagnostics = field(default_factory=lambda: jnp.zeros(3))
 
 
-def controller():
+def altitude_measurement_noise(seed, clock):
+    # Separate streams from the upstream gyro and from the fixed sensor bias.
+    key = jax.random.key(seed.astype(jnp.uint32))
+    tick = jnp.rint(clock * 300).astype(jnp.uint32)
+    white = jax.random.normal(
+        jax.random.fold_in(jax.random.fold_in(key, 0xA17E), tick),
+        (2,),
+        dtype=jnp.float64,
+    )
+    bias = jax.random.normal(jax.random.fold_in(key, 0xB1A5), (2,), dtype=jnp.float64)
+    return white * jnp.array([0.03, 0.05]) + bias * jnp.array([0.02, 0.03])
+
+
+def controller(measurement_noise=False):
     cfg = ex.configure()
     pwm, thrust, _, rpm = cfg.thrust_curve()
     k = float(np.linalg.lstsq(rpm[:, None] ** 2, thrust, rcond=None)[0][0])
@@ -48,11 +61,19 @@ def controller():
 
     @el.map
     def regulate(
-        state: control.RatePIDState, pos: el.WorldPos, vel: el.WorldVel, old: Integral
+        state: control.RatePIDState,
+        pos: el.WorldPos,
+        vel: el.WorldVel,
+        old: Integral,
+        clock: ex.Clock,
+        seed: ex.TrialSeed,
     ) -> tuple[motors.MotorInput, Integral, Diagnostics]:
-        acceleration, integral = feedback(
-            pos.linear()[2], vel.linear()[2], old, 1 / 300, jnp
-        )
+        height, vertical_speed = pos.linear()[2], vel.linear()[2]
+        if measurement_noise:
+            perturbation = altitude_measurement_noise(seed, clock)
+            height += perturbation[0]
+            vertical_speed += perturbation[1]
+        acceleration, integral = feedback(height, vertical_speed, old, 1 / 300, jnp)
         vertical = (pos.angular() @ jnp.array([0.0, 0.0, 1.0]))[2]
         force = mass * (9.81 + acceleration) / jnp.maximum(vertical, 0.3)
         throttle = throttle_for_force(
