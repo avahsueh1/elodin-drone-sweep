@@ -75,3 +75,15 @@ not establish timestep convergence across the entire failure boundary.
 The broad original NumPy fallback results remain in `results/full` and are not
 overwritten or relabeled as native results. Different gyro filtering/noise and
 integration make this a new experiment, not a claim of numerical parity.
+
+## Torque-limited command shaping
+
+Run `python native/yaw_shaping.py --out results/yaw-shaping` on Linux with the
+locked dependencies, then `python native/yaw_shaping_report.py results/yaw-shaping`
+and `python native/audit_yaw_shaping.py results/yaw-shaping` from the repository
+root. The latter two commands need NumPy/matplotlib and Git, not Elodin.
+
+This fixes original yaw gains and compares raw commands with 100% and 50%
+steady-state torque-capacity slew limits. All main failures and yaw tracking
+metrics use the original request; shaped-reference failures are a separate,
+easier task. Design and caveats: [predeclared plan](../docs/yaw-shaping-plan.md).

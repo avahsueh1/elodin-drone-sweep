@@ -1,0 +1,8 @@
+{
+  "workflow_run": "https://github.com/avahsueh1/elodin-drone-sweep/actions/runs/46309539151",
+  "conclusion": "success",
+  "native_tests_passed": 21,
+  "measurement_commit": "49a6cbc73682616f1c0cd72a3da4cfeaa0179dd6",
+  "local_audit": "passed; all 9216 flights, input/source hashes, fresh paired seeds, bounds, flags and independent trace scoring",
+  "reporting": "reference_comparison.csv and reference_traces.png generated locally from downloaded measurements"
+}

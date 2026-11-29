@@ -4,7 +4,17 @@ A reproducible rate-control study using the actual Elodin Python SDK, with paire
 
 This uses `World.to_jax` and Elodin's `six_dof` integrator. The native Monte Carlo CLI, Cranelift backend, and hardware have not been validated here.
 
-## Latest: response-aware tuning objective
+## Latest: torque-limited yaw command shaping
+
+A [9,216-flight fresh-seed experiment](docs/yaw-shaping.md), with **21 tests
+passing**, found that causal yaw slew limits made the original rapid reversals
+worse. Failures rose from 2,048 to 2,542 (full torque limit) or 2,706 (half limit)
+per 3,072 flights. The half-limit strategy passed every flight against its own
+smoothed reference, showing why that easier score must be reported separately.
+The fixed mixer still improved roll/pitch tracking in every paired flight and
+prevented some added failures. Original controller defaults remain unchanged.
+
+## Response-aware tuning objective
 
 A [revised-objective evaluation](docs/yaw-objective-v2.md) completed **9,216 new
 flights on 64 fresh seeds per case**, with **18 checks passing**. Penalties and
