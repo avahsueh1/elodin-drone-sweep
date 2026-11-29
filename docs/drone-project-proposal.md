@@ -1,7 +1,8 @@
 # Proposed project: motor-aware drone maneuver planner
 
-Status: scope proposal, November 29, 2026. Project direction awaiting user choice.
-This document is preparation, not a claim that a planner or demo is implemented.
+Status: direction selected by the user; first yaw milestone implemented and tested
+November 29, 2026. See [results and remaining limitations](maneuver-milestone.md).
+The outline below is the original project scope, not a claim all milestones are complete.
 
 ## A concrete task
 

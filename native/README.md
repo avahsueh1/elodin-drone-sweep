@@ -87,3 +87,25 @@ This fixes original yaw gains and compares raw commands with 100% and 50%
 steady-state torque-capacity slew limits. All main failures and yaw tracking
 metrics use the original request; shaped-reference failures are a separate,
 easier task. Design and caveats: [predeclared plan](../docs/yaw-shaping-plan.md).
+
+## Drone maneuver planner
+
+The first application milestone is a deterministic yaw turn-and-return demo:
+
+```sh
+python native/maneuver.py --angle-deg 90 --requested-duration 2 --out results/maneuver-milestone
+python native/audit_maneuver.py results/maneuver-milestone
+```
+
+Run with the locked Linux SDK environment above, or dispatch `maneuver.yml`.
+The demo tests both signs and mixers, plus a matched-schedule abrupt-heading
+baseline. It writes planned timing, actual flight traces, an acceptance summary,
+and a plot. It exits unsuccessfully if any planned maneuver misses the fixed
+acceptance criteria, while retaining results for diagnosis.
+
+`maneuver_plan.py` contains the SDK-independent trajectory generator and scoring;
+`maneuver.py` connects heading feedback and rate feedforward to the actual SDK;
+`maneuver_report.py` regenerates plots from saved data. The planner extends a
+requested duration when necessary and exposes the extension. It supports turns
+smaller than 180 degrees from a zero heading in this initial demo. This uses true
+simulated attitude and fixed throttle, not an estimator or altitude/position hold.

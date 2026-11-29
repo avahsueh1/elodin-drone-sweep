@@ -1,0 +1,11 @@
+{
+  "workflow_run": "https://github.com/avahsueh1/elodin-drone-sweep/actions/runs/46312890552",
+  "conclusion": "success",
+  "tests_passed": 27,
+  "planned_flights_passed": 4,
+  "planned_flights": 4,
+  "abrupt_baselines_passed": 4,
+  "independent_audit": "passed on Linux and on downloaded results",
+  "measurement_commit": "3458eba",
+  "scope": "Deterministic yaw-only acceptance; no altitude or position hold"
+}

@@ -1,0 +1,136 @@
+{
+  "plans": {
+    "1": {
+      "angle_deg": 90.0,
+      "requested_duration": 2.0,
+      "duration": 9.37,
+      "max_rate": 0.4,
+      "max_acceleration": 0.10333035431436562,
+      "settle": 5.0,
+      "start": 1.0,
+      "hz": 300,
+      "return_start": 15.37,
+      "end": 29.74,
+      "duration_extended": true
+    },
+    "-1": {
+      "angle_deg": -90.0,
+      "requested_duration": 2.0,
+      "duration": 9.37,
+      "max_rate": 0.4,
+      "max_acceleration": 0.10333035431436562,
+      "settle": 5.0,
+      "start": 1.0,
+      "hz": 300,
+      "return_start": 15.37,
+      "end": 29.74,
+      "duration_extended": true
+    }
+  },
+  "torque_bound": {
+    "torque_coefficient": 9.819233845300159e-11,
+    "rpm_low": 3414.0,
+    "rpm_high": 29215.0,
+    "nominal_torque": 0.0826642834514925,
+    "nominal_acceleration": 0.41332141725746246
+  },
+  "code_commit": "3458eba030edee1e433a0ae7baa5ca8851bbedad",
+  "source_sha256": {
+    "native/audit_maneuver.py": "95edda5921ab05d004c43aaf096892bababdbe6f87b8911d2b27d8bf11a00376",
+    "native/audit_yaw_shaping.py": "e37731ad840c8385776c3858a126a14570c816e84450a6635afcb655cbf82b28",
+    "native/bootstrap.py": "a17efa32b7c4484081454812f26e019f76170c6467002b8d7c049f59ccea1325",
+    "native/experiment.py": "212ce86906cc5659280aefc93f5b6d298d28e51bd0c24709eebcefa7c3e8f707",
+    "native/followup.py": "def1fc6e15129a17ed619f8d2055344766fda942a429f915c234bef185c060b1",
+    "native/followup_report.py": "edaf0f29a62213c4ae32ae208df1afbbe2d19707b7d3d4580b39e457d321ac2b",
+    "native/maneuver.py": "8a30d901f62bbf6b272b0bd6b908bb2451cc4a7a768c72199ad08aa60471f0cf",
+    "native/maneuver_plan.py": "d052da3715fe2c19f78981fcc4c1d97ca31c674e489c03518296e2524bcb304c",
+    "native/maneuver_report.py": "5543e9b11336503a1858a948532a82e0a4a2ba6dbb86c8673a3dc19a75b1d9b5",
+    "native/mixer_diagnostics.py": "d9c67e22daa7d54ed413331cc761ba9f92eb2c2629733492c14856caafde4c36",
+    "native/report.py": "2754c45e156811129c3be5cfacfe9c0aa5ce6fa466c3925329cf61aed7ed9f8b",
+    "native/requirements-lock.txt": "4a2eb97acfbf3a7c47a3000f701fcbd64eed7d434d27aadb5ffb1796b4f9bd41",
+    "native/requirements.in": "c1112abfa13224cdcff88672d20e169ad3b856b625ca7a889bc32f32b3fa8d5b",
+    "native/run.py": "3f2caf56fe86dccd6005e7f2f64b3fd7e8dea1556f5517eb95c21d9dc5a9cafe",
+    "native/tests/conftest.py": "5304ee5bfdb9cac1d7288cf7ecfc7534e844cea22a8d4f3e2e41c78029a5d860",
+    "native/tests/test_followup.py": "45049971e1c5456f18667ff1bbf900e8e4a2f9c4756b29d332d6cf7d1d919ee3",
+    "native/tests/test_maneuver_plan.py": "e7d3035f8c4b518e1ad08df23e4c2414a8893fc84946bba71102a1026d88015e",
+    "native/tests/test_native.py": "62cb84444f4bf65dc9a02741e727d54eb2c93bcdb4a5e680b295c4f71379858b",
+    "native/tests/test_yaw_envelope.py": "a1ef228aff1d840694b2e9450b1ba1cef8998971a1b192fea9130d34ce64618c",
+    "native/tests/test_yaw_objective_v2.py": "0fef3c42c8077ba1a0709e8c19a25d9b81fb918aa911dd94495c96421deb2402",
+    "native/tests/test_yaw_shaping.py": "71f1734c6d1dfd766bf9e9e60f46126d07beb62e25265412fdaa69dd08361f6f",
+    "native/tests/test_yaw_tuning.py": "9da11d08da6a6dfb848a177beb2076975af5404a312193a96924f6c68cff8320",
+    "native/vendor/drone/config.py": "a1d7120572dac4693546e235c9f94762f1761e97480f050e1ce6831ea0cb5987",
+    "native/vendor/drone/control.py": "1dfaf0f69d6d2903ce54ab78b653e05d6ea6bbbdbf24c3ab2ff8d5c588a66c4e",
+    "native/vendor/drone/filter.py": "a5f12ce6f579658b3504ea06ae77e0d6a79fe6564d63b5644d62a3607d48f0ee",
+    "native/vendor/drone/main.py": "450300e3977e611b0609c7bbb26207f0a6a0b9e28d49107cdabe46c90ccfd59f",
+    "native/vendor/drone/mekf.py": "fe40856d3f185895267ef2fd8eb77e458e7b5c6e5f5bf1ad42a43b1bbc7c5f40",
+    "native/vendor/drone/motor_thrust_curve.csv": "e0d8f0d121bb18dc6a2f3b149c90e52a52506a27b850e36a0249adf0fb30cc87",
+    "native/vendor/drone/motors.py": "ed623e14f7d20b0dbb98725d3c1cb8edbdd14696e5a3f6672a3f24510fa77dff",
+    "native/vendor/drone/params.py": "072e765cc3d2beeaccff1ba8e09567d23cf5f9a266056fa41444c3e97a495f0c",
+    "native/vendor/drone/schematic.py": "ccf1b154d6a556c5ade70cb81ab96bd4023e700ecd935ba5938551e28e6ef86c",
+    "native/vendor/drone/sensors.py": "36421e2543c4b6e4380d2586cf0075190d20d3d8106c8b97e259c72dd45ebfa0",
+    "native/vendor/drone/sim.py": "40112e2534790ab1d43c1cc8330608e1659d3a79ceb6d2a776c054e1ed7fbc4b",
+    "native/vendor/drone/telemetry.py": "23b00b145e50159c907b3a03ecc3d96b3197de02fe10efac9956b15f146bdb58",
+    "native/vendor/drone/test_util.py": "101a2da2755b0421c01d949e7e8d1f35af41bba2536bdf9aa7cc6f4b998173fa",
+    "native/vendor/drone/util.py": "fea230d1187552d9cc8eb8c758350cc2d61f86b4b601cd5017a6d8f6ec70af25",
+    "native/yaw_envelope.py": "89a7da79bce2e1179f7ccc3c909832115ad24ec64e99ffd8ca9c90ae755abb98",
+    "native/yaw_envelope_report.py": "7a7db8d22b9b0a4743e7d3e3fbfb80e1f24394ae7d03db95b662356880103819",
+    "native/yaw_objective_v2.py": "c657a8dc563b68dd528f2d23bef82ae0a3093bf37e72660030e2efaf5784000e",
+    "native/yaw_objective_v2_report.py": "af7d95c0c78feecf8c609e3efce738e327b0d592f532b059f6d791ba3ccd12ad",
+    "native/yaw_shaping.py": "2dc8e6f5be8da964ea9184ec90855510585e96095506391cf37ae8b50a291a5b",
+    "native/yaw_shaping_report.py": "86ce51841cb05820800df58da72ca9d7cfbdd416db579698342d1a587b8d6e41",
+    "native/yaw_tuning.py": "f51e95d6864e09d5aa1c8ead0fb13709032f04e671851c6ecdb03f0002bf7be1",
+    "native/yaw_tuning_analysis.py": "4936d148d75595fa03f0e7febaae664d11f92938639078f0bfc93c7f0031a286",
+    "native/yaw_tuning_v2.py": "4be54d0a20fc8f4679a40ccaff1353a4a13ea104175f8c3dbb1d3ac76f29a399"
+  },
+  "dependencies": {
+    "elodin": "0.21.0",
+    "jax": "0.10.0",
+    "numpy": "2.3.4"
+  },
+  "simulation": "Elodin World.to_jax, JAX CPU, control 300 Hz / physics 900 Hz",
+  "initial_state": {
+    "euler": [
+      0,
+      0,
+      0
+    ],
+    "body_rate": [
+      0,
+      0,
+      0
+    ],
+    "velocity": [
+      0,
+      0,
+      0
+    ],
+    "height": 10,
+    "motor_strength": 1,
+    "throttle": 0.4,
+    "sensor_noise": false
+  },
+  "controller": {
+    "heading_gain": 0.6,
+    "leveling_gain": 2,
+    "yaw_command_limit": 0.6
+  },
+  "trace_columns": [
+    "time",
+    "roll",
+    "pitch",
+    "yaw",
+    "p",
+    "q",
+    "r",
+    "height",
+    "pwm1",
+    "pwm2",
+    "pwm3",
+    "pwm4",
+    "min_z",
+    "peak_tilt",
+    "ground",
+    "nonfinite"
+  ],
+  "trace_sha256": "40dd2a4f4b64aac28ef60bb0d2b1c6325bdd97388eaf8aa2c965bd190f395b0a"
+}

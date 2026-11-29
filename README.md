@@ -4,7 +4,18 @@ A reproducible rate-control study using the actual Elodin Python SDK, with paire
 
 This uses `World.to_jax` and Elodin's `six_dof` integrator. The native Monte Carlo CLI, Cranelift backend, and hardware have not been validated here.
 
-## Latest: torque-limited yaw command shaping
+## Latest: working yaw maneuver planner
+
+The [first application milestone](docs/maneuver-milestone.md) completes a 90°
+turn and return in both directions with both mixers: **4/4 planned flights pass,
+27 tests pass**. It extends the requested two-second leg to 9.37 seconds based
+on the motor-model limits. Final destination errors are about 0.64°.
+
+This is a yaw-control demonstration: fixed throttle produces a large climb
+from 10 m to 179 m. The abrupt baseline also passes and has less overshoot;
+altitude hold and better transient control are the next milestones.
+
+## Torque-limited yaw command shaping
 
 A [9,216-flight fresh-seed experiment](docs/yaw-shaping.md), with **21 tests
 passing**, found that causal yaw slew limits made the original rapid reversals
