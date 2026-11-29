@@ -1,5 +1,9 @@
 # Native SDK experiment
 
+The [yaw PID tuning study](../docs/yaw-tuning.md) searches gains on training
+seeds and freezes one setting per strength before held-out evaluation. Run
+`python native/yaw_tuning.py` on Linux. Original gains remain the default.
+
 The [yaw amplitude/dwell/motor-strength campaign](../docs/yaw-envelope.md)
 adds a fixed-duration, 2,560-flight grid. Run `python native/yaw_envelope.py`
 on supported Linux; its report can be regenerated without the SDK using

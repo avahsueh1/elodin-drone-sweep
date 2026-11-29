@@ -1,0 +1,38 @@
+{
+  "0.8": {
+    "strength": 0.8,
+    "candidate": 3,
+    "p": 0.25,
+    "i": 0.0,
+    "d": 0.1,
+    "eligible": true,
+    "objective": 1.0001915290663435
+  },
+  "1.0": {
+    "strength": 1.0,
+    "candidate": 3,
+    "p": 0.25,
+    "i": 0.0,
+    "d": 0.1,
+    "eligible": true,
+    "objective": 0.9955662133998834
+  },
+  "1.2": {
+    "strength": 1.2,
+    "candidate": 3,
+    "p": 0.25,
+    "i": 0.0,
+    "d": 0.1,
+    "eligible": true,
+    "objective": 0.9912793575053485
+  },
+  "1.6": {
+    "strength": 1.6,
+    "candidate": 3,
+    "p": 0.25,
+    "i": 0.0,
+    "d": 0.1,
+    "eligible": true,
+    "objective": 0.9832311315862126
+  }
+}

@@ -4,7 +4,17 @@ A reproducible rate-control study using the actual Elodin Python SDK, with paire
 
 This uses `World.to_jax` and Elodin's `six_dof` integrator. The native Monte Carlo CLI, Cranelift backend, and hardware have not been validated here.
 
-## Latest: yaw amplitude, dwell time, and motor strength
+## Latest: yaw gain retuning and held-out evaluation
+
+A [15,168-flight tuning study](docs/yaw-tuning.md) completed with **16 checks
+passing**: 10,560 training flights and 4,608 held-out evaluations. Searching yaw
+P/I/D separately per strength selected the same low-P setting at every strength.
+It lowered average normalized yaw error slightly, but caused 66 additional
+tracking failures across both mixers. Response diagnostics show substantial
+under-response, so these experimental gains are **not adopted as defaults**.
+The corrected mixer continued to improve roll/pitch tracking at identical gains.
+
+## Yaw amplitude, dwell time, and motor strength
 
 The [2,560-flight amplitude/dwell/strength experiment](docs/yaw-envelope.md)
 completed with **13 checks passing**. Longer holds improve settling; stronger

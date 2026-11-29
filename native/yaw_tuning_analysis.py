@@ -150,6 +150,52 @@ def report(out):
                     )
     write_csv(out / "cells.csv", cells)
     write_csv(out / "paired.csv", paired)
+    mixer_rows = []
+    for strength in sorted({r["strength"] for r in rows}, key=float):
+        for strategy in ["baseline", "inverse", "tuned"]:
+            data = [
+                r
+                for r in rows
+                if r["strength"] == strength and r["strategy"] == strategy
+            ]
+
+            def key(r):
+                return (r["amplitude"], r["dwell"], r["trial"])
+
+            before = {key(r): r for r in data if r["mixer"] == "before"}
+            after = {key(r): r for r in data if r["mixer"] == "after"}
+            assert before.keys() == after.keys()
+            assert all(
+                before[k]["noise_seed"] == after[k]["noise_seed"] for k in before
+            )
+            keep = [
+                k
+                for k in before
+                if before[k]["ground"] == after[k]["ground"] == "False"
+            ]
+            item = dict(
+                strength=float(strength),
+                strategy=strategy,
+                pairs=len(before),
+                paired_airborne=len(keep),
+                fail_to_pass=sum(
+                    before[k]["failed"] == "True" and after[k]["failed"] == "False"
+                    for k in before
+                ),
+                pass_to_fail=sum(
+                    before[k]["failed"] == "False" and after[k]["failed"] == "True"
+                    for k in before
+                ),
+            )
+            for metric in ["yaw_rms", "rp_rms", "in_phase_response", "mean_rpy_scale"]:
+                for variant, values in [("before", before), ("after", after)]:
+                    item[f"{variant}_{metric}"] = (
+                        float(np.mean([float(values[k][metric]) for k in keep]))
+                        if keep
+                        else None
+                    )
+            mixer_rows.append(item)
+    write_csv(out / "mixer_comparison.csv", mixer_rows)
     summary = []
     for strength in sorted({r["strength"] for r in cells}):
         for mixer in ["before", "after"]:
@@ -211,6 +257,11 @@ def report(out):
                 ylabel="Mean yaw RMS / amplitude" if row == 0 else "Failure fraction",
             )
             axes[row, col].set_xticks(strengths)
+            axes[row, col].set_ylim((0.98, 1.08) if row == 0 else (0.6, 0.8))
+            if row == 0:
+                axes[row, col].axhline(
+                    1.0, color="gray", linestyle="--", label="Zero-rate reference"
+                )
             axes[row, col].legend()
             axes[row, col].grid(alpha=0.2)
     fig.suptitle(
