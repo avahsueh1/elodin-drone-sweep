@@ -6,9 +6,10 @@ def test_seed_zero_gyro_matches_upstream():
     args = list(ex.trial_inputs(np.array([1.0]), np.array([1.0]), np.array([0]), 123))
     args[1] = np.array([0], dtype=np.uint64)
     seeded = ex.make_runner(ex.build("before", "pitch"), 120)(*args)
-    upstream = ex.make_runner(ex.build("before", "pitch", upstream_gyro=True), 120)(
-        *args
-    )
+    # The unmodified gyro doesn't read TrialSeed, so Elodin omits that component.
+    upstream = ex.make_runner(
+        ex.build("before", "pitch", upstream_gyro=True), 120, seed_component=False
+    )(*args)
     for a, b in zip(seeded, upstream):
         np.testing.assert_allclose(a, b, atol=1e-12, rtol=1e-12)
 

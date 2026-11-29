@@ -46,6 +46,16 @@ def main():
     g, s, t = g.ravel(), s.ravel(), t.ravel()
     inputs = ex.trial_inputs(g, s, t, args.seed)
     input_hash = hashlib.sha256(b"".join(a.tobytes() for a in inputs)).hexdigest()
+    np.savez(
+        out / "paired_inputs.npz",
+        parameters=inputs[0],
+        noise_seed=inputs[1],
+        euler=inputs[2],
+        body_rate=inputs[3],
+        velocity=inputs[4],
+        height=inputs[5],
+        trial=t,
+    )
     rows = []
     timings = {}
     for profile in ex.PROFILES:

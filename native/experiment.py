@@ -239,21 +239,24 @@ def build(variant, profile, substeps=3, upstream_gyro=False, sensor_noise=True):
     return world.to_jax(system, simulation_rate=CONTROL_HZ)
 
 
-def initial_state(sim, trial_params, seed, euler, body_rate, velocity, height):
+def initial_state(
+    sim, trial_params, seed, euler, body_rate, velocity, height, seed_component=True
+):
     quat = util.euler_to_quat(euler)
     pos = el.SpatialTransform(angular=quat, linear=jnp.array([0.0, 0.0, height]))
     vel = el.SpatialMotion(angular=quat @ body_rate, linear=velocity)
     state = sim.set(sim.state, "trial_params", "drone", trial_params)
-    state = sim.set(state, "trial_seed", "drone", seed)
+    if seed_component:
+        state = sim.set(state, "trial_seed", "drone", seed)
     state = sim.set(state, "world_pos", "drone", jax.tree_util.tree_leaves(pos)[0])
     state = sim.set(state, "world_vel", "drone", jax.tree_util.tree_leaves(vel)[0])
     state = sim.set(state, "envelope", "drone", jnp.array([height, 0.0, 0.0, 0.0]))
     return state
 
 
-def make_runner(sim, ticks):
+def make_runner(sim, ticks, seed_component=True):
     def one(*args):
-        state = initial_state(sim, *args)
+        state = initial_state(sim, *args, seed_component=seed_component)
         state = jax.lax.fori_loop(0, ticks, lambda _, s: sim.step_fn(s), state)
         return (
             sim.get(state, "metrics", "drone"),
