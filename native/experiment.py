@@ -196,6 +196,8 @@ def build(
     rate_controller=None,
     extra_archetypes=(),
     observer=None,
+    target_system=None,
+    score_system=None,
 ):
     cfg = configure(substeps)
     cfg.sensor_noise = sensor_noise
@@ -210,7 +212,8 @@ def build(
         motors.motor_input_to_pwm if variant == "before" else bootstrap.fixed_mixer()
     )
     selected_controller = rate_control if rate_controller is None else rate_controller
-    outer = target | control.rate_pid_state | selected_controller | mixer
+    selected_target = target if target_system is None else target_system
+    outer = selected_target | control.rate_pid_state | selected_controller | mixer
     effectors = (
         drone.gravity
         | drone.drag
@@ -232,7 +235,8 @@ def build(
         | telemetry.telemetry
         | envelope
     )
-    system = outer | drone.inner_loop(substeps, inner) | score | advance
+    selected_score = score if score_system is None else score_system
+    system = outer | drone.inner_loop(substeps, inner) | selected_score | advance
     if observer is not None:
         system = system | observer
     world = el.World()

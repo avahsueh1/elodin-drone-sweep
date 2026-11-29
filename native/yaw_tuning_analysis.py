@@ -236,6 +236,15 @@ def report(out):
 
     fig, axes = plt.subplots(2, 2, figsize=(12, 8), constrained_layout=True)
     strengths = sorted({r["strength"] for r in cells})
+    finite_objectives = [
+        r["mean_normalized_yaw_rms"]
+        for r in summary
+        if r["mean_normalized_yaw_rms"] is not None
+    ]
+    objective_limits = (
+        min([1.0] + finite_objectives) - 0.02,
+        max([1.0] + finite_objectives) + 0.02,
+    )
     for col, mixer in enumerate(["before", "after"]):
         for strategy in strategies:
             data = [
@@ -260,7 +269,7 @@ def report(out):
                 ylabel="Mean yaw RMS / amplitude" if row == 0 else "Failure fraction",
             )
             axes[row, col].set_xticks(strengths)
-            axes[row, col].set_ylim((0.98, 1.08) if row == 0 else (0.6, 0.8))
+            axes[row, col].set_ylim(objective_limits if row == 0 else (0, 1))
             if row == 0:
                 axes[row, col].axhline(
                     1.0, color="gray", linestyle="--", label="Zero-rate reference"
@@ -268,7 +277,8 @@ def report(out):
             axes[row, col].legend()
             axes[row, col].grid(alpha=0.2)
     fig.suptitle(
-        f"Held-out evaluation | {trials_per_cell} fresh seeds × 6 rapid-reversal profiles per point\nGain strategies shared across both mixers"
+        f"Held-out evaluation | {trials_per_cell} fresh seeds × 6 rapid-reversal profiles per point\n"
+        + metadata.get("report_subtitle", "Gain strategies shared across both mixers")
     )
     fig.savefig(out / "heldout_comparison.png", dpi=160)
     plt.close(fig)
