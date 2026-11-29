@@ -4,6 +4,18 @@ A reproducible rate-control study using the actual Elodin Python SDK, with paire
 
 This uses `World.to_jax` and Elodin's `six_dof` integrator. The native Monte Carlo CLI, Cranelift backend, and hardware have not been validated here.
 
+## Latest: yaw amplitude, dwell time, and motor strength
+
+The [2,560-flight amplitude/dwell/strength experiment](docs/yaw-envelope.md)
+completed with **13 checks passing**. Longer holds improve settling; stronger
+motors help long-hold tracking but do not uniformly improve rapid reversals
+with unchanged controller gains. At 0.65x strength every trial crossed ground.
+At ±0.4 rad/s with eight-second holds, nominal or stronger motors passed 16/16
+in both mixer variants. The fix improved mean roll/pitch tracking in all 64
+airborne cells, but one borderline trial changed from pass to fail.
+
+![Yaw dwell and motor strength](results/yaw-envelope/dwell_response.png)
+
 ## Follow-up: explaining yaw failure and mixer behavior
 
 A separate [320-flight diagnostic experiment](docs/mixer-followup.md) and 882

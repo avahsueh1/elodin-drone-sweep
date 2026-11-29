@@ -1,0 +1,72 @@
+{
+  "0.65": {
+    "flights_per_variant": 256,
+    "before_failed": 256,
+    "before_ground": 256,
+    "before_tilt": 0,
+    "before_tracking": 102,
+    "after_failed": 256,
+    "after_ground": 256,
+    "after_tilt": 0,
+    "after_tracking": 102,
+    "fail_to_pass": 0,
+    "pass_to_fail": 0,
+    "paired_airborne": 0
+  },
+  "0.8": {
+    "flights_per_variant": 256,
+    "before_failed": 125,
+    "before_ground": 0,
+    "before_tilt": 0,
+    "before_tracking": 125,
+    "after_failed": 126,
+    "after_ground": 0,
+    "after_tilt": 0,
+    "after_tracking": 126,
+    "fail_to_pass": 0,
+    "pass_to_fail": 1,
+    "paired_airborne": 256
+  },
+  "1.0": {
+    "flights_per_variant": 256,
+    "before_failed": 112,
+    "before_ground": 0,
+    "before_tilt": 0,
+    "before_tracking": 112,
+    "after_failed": 112,
+    "after_ground": 0,
+    "after_tilt": 0,
+    "after_tracking": 112,
+    "fail_to_pass": 0,
+    "pass_to_fail": 0,
+    "paired_airborne": 256
+  },
+  "1.2": {
+    "flights_per_variant": 256,
+    "before_failed": 112,
+    "before_ground": 0,
+    "before_tilt": 0,
+    "before_tracking": 112,
+    "after_failed": 112,
+    "after_ground": 0,
+    "after_tilt": 0,
+    "after_tracking": 112,
+    "fail_to_pass": 0,
+    "pass_to_fail": 0,
+    "paired_airborne": 256
+  },
+  "1.6": {
+    "flights_per_variant": 256,
+    "before_failed": 112,
+    "before_ground": 0,
+    "before_tilt": 0,
+    "before_tracking": 112,
+    "after_failed": 112,
+    "after_ground": 0,
+    "after_tilt": 0,
+    "after_tracking": 112,
+    "fail_to_pass": 0,
+    "pass_to_fail": 0,
+    "paired_airborne": 256
+  }
+}

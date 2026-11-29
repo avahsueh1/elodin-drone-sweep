@@ -8,7 +8,6 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from followup import write_csv
 
 
 def report(out):
@@ -85,7 +84,10 @@ def report(out):
                     else None
                 )
                 grid.append(row)
-    write_csv(out / "grid.csv", grid)
+    with (out / "grid.csv").open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(grid[0]))
+        writer.writeheader()
+        writer.writerows(grid)
     summary = {}
     for strength in meta["strengths"]:
         cells = [r for r in grid if r["strength"] == strength]
@@ -116,9 +118,9 @@ def report(out):
             "tracking_maps.png",
             ["before_normalized_yaw_rms", "after_normalized_yaw_rms", "rp_delta"],
             [
-                "Before: yaw RMS / amplitude",
-                "After: yaw RMS / amplitude",
-                "Roll/pitch RMS after − before (rad/s)",
+                "Before: normalized yaw RMS",
+                "After: normalized yaw RMS",
+                "Roll/pitch RMS change (rad/s)",
             ],
             [(0, 1.2), (0, 1.2), (-0.02, 0.02)],
         ),
@@ -165,7 +167,7 @@ def report(out):
                 ax.set(
                     xlabel="Dwell (s)",
                     ylabel="Yaw amplitude (rad/s)",
-                    title=f"{strength:g}x motors | {titles[col]}",
+                    title=f"{strength:g}x motors\n{titles[col]}",
                 )
                 for i in range(4):
                     for j in range(4):
@@ -198,6 +200,38 @@ def report(out):
         )
         fig.savefig(out / filename, dpi=150)
         plt.close(fig)
+    fig, axes = plt.subplots(2, 2, figsize=(11, 7), constrained_layout=True)
+    for col, amplitude in enumerate([0.4, 0.8]):
+        for strength in [0.8, 1.0, 1.2, 1.6]:
+            cells = [
+                r
+                for r in grid
+                if r["amplitude"] == amplitude and r["strength"] == strength
+            ]
+            for row, metric in enumerate(
+                ["after_active_yaw_rms", "after_tail_yaw_rms"]
+            ):
+                axes[row, col].plot(
+                    [r["dwell"] for r in cells],
+                    [r[metric] for r in cells],
+                    "o-",
+                    label=f"{strength:g}x motors",
+                )
+        for row in range(2):
+            axes[row, col].set(
+                title=f"Yaw amplitude ±{amplitude:g} rad/s",
+                xlabel="Dwell (seconds)",
+                ylabel=("Active-window" if row == 0 else "Final-quarter")
+                + " yaw RMS (rad/s)",
+            )
+            axes[row, col].set_xticks([1, 2, 4, 8])
+            axes[row, col].legend()
+            axes[row, col].grid(alpha=0.2)
+    fig.suptitle(
+        "After mixer fix | means of 16 paired seeds per cell\n0.65x omitted: every flight crossed ground"
+    )
+    fig.savefig(out / "dwell_response.png", dpi=160)
+    plt.close(fig)
     print(json.dumps(summary, indent=2), flush=True)
 
 

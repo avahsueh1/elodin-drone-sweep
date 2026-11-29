@@ -1,5 +1,10 @@
 # Native SDK experiment
 
+The [yaw amplitude/dwell/motor-strength campaign](../docs/yaw-envelope.md)
+adds a fixed-duration, 2,560-flight grid. Run `python native/yaw_envelope.py`
+on supported Linux; its report can be regenerated without the SDK using
+`python native/yaw_envelope_report.py results/yaw-envelope`.
+
 The [mixer diagnostic follow-up](../docs/mixer-followup.md) adds axis-specific
 histories, headroom measurements, five controlled flight profiles, and an
 identical-input mixer comparison. Run `python native/followup.py` on Linux.
