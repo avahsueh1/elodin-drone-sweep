@@ -53,7 +53,7 @@ def observe(
     )
 
 
-def build(plan, mixer, abrupt=False):
+def build(plan, mixer, abrupt=False, rate_controller=None, extra_archetypes=()):
     ticks = round(plan.end * plan.hz)
     references = jnp.asarray(trajectory(plan, np.arange(ticks) / plan.hz, abrupt))
 
@@ -73,7 +73,8 @@ def build(plan, mixer, abrupt=False):
         "pitch",
         sensor_noise=False,
         target_system=target,
-        extra_archetypes=[FlightLog()],
+        rate_controller=rate_controller,
+        extra_archetypes=[FlightLog(), *extra_archetypes],
         observer=observe,
     )
 
