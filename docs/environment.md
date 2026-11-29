@@ -1,4 +1,9 @@
-# Native SDK attempt
+# Original Windows SDK installation attempt
+
+Historical local installation evidence follows. The actual released SDK was
+subsequently run successfully on Linux via GitHub Actions; see
+[native validation](native-validation.md). The Windows wheel blocker did not
+prevent that Linux campaign. A pinned upstream source build remains untested.
 
 The development host is Windows x86-64. A local CPython 3.13.9 environment
 was created using uv 0.9.9, then `uv pip install elodin` was attempted.

@@ -1,4 +1,5 @@
 .venv/
+.venv-native/
 .tools/
 upstream/
 __pycache__/

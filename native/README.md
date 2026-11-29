@@ -9,7 +9,7 @@ The drone source snapshot in `vendor/drone` is from upstream commit
 the after variant applies exactly the one-line sign fix in PR #1014 in memory.
 The loader refuses to patch if the expected expression does not occur once.
 
-On a supported Linux host (Ubuntu 24.04 x86-64 was used for earlier SDK tests):
+On a supported Linux host (validated on Ubuntu 24.04 x86-64, Python 3.13.9):
 
 ```sh
 python -m pip install -r native/requirements-lock.txt
@@ -46,8 +46,10 @@ Any nonfinite state invalidates the campaign rather than being silently dropped.
 Before/after continuous tracking comparisons use only pairs without ground
 crossing in either variant; this is a selected subgroup, not all-flight performance.
 
-The quick campaign and all 10 native/source utility checks passed on Linux:
-[validation run](https://github.com/avahsueh1/elodin-drone-sweep/actions/runs/46221586978).
+The full 3,136-flight campaign and all 10 native/source utility checks passed on Linux:
+[validation run](https://github.com/avahsueh1/elodin-drone-sweep/actions/runs/46221785175).
+Failure counts were unchanged: pitch 265/784 and yaw stress 784/784 per variant.
+See the [results and limitations](../docs/native-validation.md).
 Checks cover seed-zero agreement with the upstream gyro, deterministic replay,
 distinct-noise seeds, near-freefall at zero motor strength, and nominal
 900/1800 Hz physics timestep convergence with sensor noise disabled. They do

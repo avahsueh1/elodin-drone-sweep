@@ -1,0 +1,141 @@
+{
+  "mode": "full",
+  "execution": "Elodin World.to_jax + jax.jit/vmap/fori_loop, CPU",
+  "native_cli": false,
+  "upstream_commit": "7776840bfb930104bbc4139759ef13c2d985e718",
+  "seed": 20261128,
+  "trials_per_cell": 16,
+  "total_flights": 3136,
+  "gains": [
+    0.2,
+    0.4,
+    0.7,
+    1.0,
+    1.5,
+    2.0,
+    3.0
+  ],
+  "strengths": [
+    0.5,
+    0.65,
+    0.8,
+    1.0,
+    1.2,
+    1.4,
+    1.6
+  ],
+  "seconds": 6,
+  "control_hz": 300,
+  "physics_hz": 900,
+  "paired_inputs_sha256": "bc9c26d52fc0f4afe60974359d309c9c2d64a1425979f69abac19ebfaee113e7",
+  "profiles": {
+    "pitch": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.3,
+        0.0
+      ],
+      [
+        0.0,
+        -0.2,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.4,
+        0.0
+      ],
+      [
+        0.0,
+        -0.7,
+        0.0
+      ]
+    ],
+    "yaw_stress": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.2,
+        0.1,
+        0.8
+      ],
+      [
+        -0.2,
+        0.1,
+        -0.8
+      ],
+      [
+        0.2,
+        -0.1,
+        0.8
+      ],
+      [
+        -0.2,
+        -0.1,
+        -0.8
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ]
+  },
+  "failure_criteria": {
+    "post_1s_rate_vector_rms_rad_s": 0.25,
+    "max_tilt_deg": 75,
+    "ground_z_m": 0
+  },
+  "python": "3.13.9",
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "dependencies": {
+    "elodin": "0.21.0",
+    "jax": "0.10.0",
+    "jaxlib": "0.10.0",
+    "numpy": "2.3.4",
+    "matplotlib": "3.10.7"
+  },
+  "source_sha256": {
+    "native/bootstrap.py": "a17efa32b7c4484081454812f26e019f76170c6467002b8d7c049f59ccea1325",
+    "native/experiment.py": "a115ecd6ec4bac4423a3c5a7e166839b5e53d242b7ed1740e1847ff426782a98",
+    "native/report.py": "2754c45e156811129c3be5cfacfe9c0aa5ce6fa466c3925329cf61aed7ed9f8b",
+    "native/requirements-lock.txt": "4a2eb97acfbf3a7c47a3000f701fcbd64eed7d434d27aadb5ffb1796b4f9bd41",
+    "native/requirements.in": "c1112abfa13224cdcff88672d20e169ad3b856b625ca7a889bc32f32b3fa8d5b",
+    "native/run.py": "3f2caf56fe86dccd6005e7f2f64b3fd7e8dea1556f5517eb95c21d9dc5a9cafe",
+    "native/tests/conftest.py": "5304ee5bfdb9cac1d7288cf7ecfc7534e844cea22a8d4f3e2e41c78029a5d860",
+    "native/tests/test_native.py": "62cb84444f4bf65dc9a02741e727d54eb2c93bcdb4a5e680b295c4f71379858b",
+    "native/vendor/drone/config.py": "a1d7120572dac4693546e235c9f94762f1761e97480f050e1ce6831ea0cb5987",
+    "native/vendor/drone/control.py": "1dfaf0f69d6d2903ce54ab78b653e05d6ea6bbbdbf24c3ab2ff8d5c588a66c4e",
+    "native/vendor/drone/filter.py": "a5f12ce6f579658b3504ea06ae77e0d6a79fe6564d63b5644d62a3607d48f0ee",
+    "native/vendor/drone/main.py": "450300e3977e611b0609c7bbb26207f0a6a0b9e28d49107cdabe46c90ccfd59f",
+    "native/vendor/drone/mekf.py": "fe40856d3f185895267ef2fd8eb77e458e7b5c6e5f5bf1ad42a43b1bbc7c5f40",
+    "native/vendor/drone/motor_thrust_curve.csv": "e0d8f0d121bb18dc6a2f3b149c90e52a52506a27b850e36a0249adf0fb30cc87",
+    "native/vendor/drone/motors.py": "ed623e14f7d20b0dbb98725d3c1cb8edbdd14696e5a3f6672a3f24510fa77dff",
+    "native/vendor/drone/params.py": "072e765cc3d2beeaccff1ba8e09567d23cf5f9a266056fa41444c3e97a495f0c",
+    "native/vendor/drone/schematic.py": "ccf1b154d6a556c5ade70cb81ab96bd4023e700ecd935ba5938551e28e6ef86c",
+    "native/vendor/drone/sensors.py": "36421e2543c4b6e4380d2586cf0075190d20d3d8106c8b97e259c72dd45ebfa0",
+    "native/vendor/drone/sim.py": "40112e2534790ab1d43c1cc8330608e1659d3a79ceb6d2a776c054e1ed7fbc4b",
+    "native/vendor/drone/telemetry.py": "23b00b145e50159c907b3a03ecc3d96b3197de02fe10efac9956b15f146bdb58",
+    "native/vendor/drone/test_util.py": "101a2da2755b0421c01d949e7e8d1f35af41bba2536bdf9aa7cc6f4b998173fa",
+    "native/vendor/drone/util.py": "fea230d1187552d9cc8eb8c758350cc2d61f86b4b601cd5017a6d8f6ec70af25"
+  },
+  "runtime_seconds": {
+    "pitch/before": 9.292,
+    "pitch/after": 8.404,
+    "yaw_stress/before": 8.302,
+    "yaw_stress/after": 8.31
+  }
+}

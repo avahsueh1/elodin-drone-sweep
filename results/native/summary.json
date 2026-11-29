@@ -1,0 +1,20 @@
+{
+  "pitch": {
+    "pairs": 784,
+    "before_failures": 265,
+    "after_failures": 265,
+    "fail_to_pass": 0,
+    "pass_to_fail": 0,
+    "both_airborne_pairs": 560,
+    "mean_rp_rms_delta_both_airborne": -0.00013577331041924004
+  },
+  "yaw_stress": {
+    "pairs": 784,
+    "before_failures": 784,
+    "after_failures": 784,
+    "fail_to_pass": 0,
+    "pass_to_fail": 0,
+    "both_airborne_pairs": 560,
+    "mean_rp_rms_delta_both_airborne": -0.0015936273738249203
+  }
+}
