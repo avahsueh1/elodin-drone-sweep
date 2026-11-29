@@ -69,10 +69,17 @@ def trace_runner(sim, ticks):
 
 
 def static_runner(fixed):
+    @el.map
+    def hold_input(value: motors.MotorInput) -> motors.MotorInput:
+        return value
+
     world = el.World()
     world.spawn(motors.Motors(), name="motors")
     mixer = bootstrap.fixed_mixer() if fixed else motors.motor_input_to_pwm
-    sim = world.to_jax(mixer, simulation_rate=300)
+    # The released JaxSim assumes tuple outputs in step_fn. A sole output is
+    # returned as an array; preserve the input as a second output to retain
+    # the component/entity axes without changing the source mixer.
+    sim = world.to_jax(mixer | hold_input, simulation_rate=300)
 
     def one(x):
         state = sim.set(sim.state, "motor_input", "motors", x)
