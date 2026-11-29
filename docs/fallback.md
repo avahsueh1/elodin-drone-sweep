@@ -124,4 +124,3 @@ the grid and add trials near the boundary; vary the failure thresholds and
 duration; then study attitude control and estimation separately. Tests cover
 motor bounds/symmetry, a known quaternion rotation, repeatability, timestep
 sensitivity at nominal conditions, and binomial interval behavior.
-
