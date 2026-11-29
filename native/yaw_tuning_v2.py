@@ -10,7 +10,8 @@ import subprocess
 import numpy as np
 import experiment as ex
 from yaw_tuning import BASE, STRENGTHS, run_stage
-from yaw_tuning_analysis import write_csv, report
+from yaw_tuning_analysis import write_csv
+from yaw_objective_v2_report import report
 from yaw_objective_v2 import read_training, select
 from run import source_hashes
 

@@ -4,7 +4,18 @@ A reproducible rate-control study using the actual Elodin Python SDK, with paire
 
 This uses `World.to_jax` and Elodin's `six_dof` integrator. The native Monte Carlo CLI, Cranelift backend, and hardware have not been validated here.
 
-## Latest: yaw gain retuning and held-out evaluation
+## Latest: response-aware tuning objective
+
+A [revised-objective evaluation](docs/yaw-objective-v2.md) completed **9,216 new
+flights on 64 fresh seeds per case**, with **18 checks passing**. Penalties and
+hard constraints reject the earlier low-response setting. The new selection
+preserves every baseline pass/fail outcome, avoiding the 68 extra failures
+the previous selection causes on these same seeds. Yaw-error improvements
+are only about 0.03-0.06% where gains change; rapid reversals remain unresolved.
+The corrected mixer still improves roll/pitch tracking at identical gains.
+Original controller defaults remain unchanged.
+
+## Yaw gain retuning and held-out evaluation
 
 A [15,168-flight tuning study](docs/yaw-tuning.md) completed with **16 checks
 passing**: 10,560 training flights and 4,608 held-out evaluations. Searching yaw

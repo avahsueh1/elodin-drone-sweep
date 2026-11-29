@@ -1,5 +1,9 @@
 # Native SDK experiment
 
+The [revised objective study](../docs/yaw-objective-v2.md) reuses prior training
+data, adds response/failure penalties and eligibility guards, and evaluates
+64 fresh seeds per case. Run `python native/yaw_tuning_v2.py` on Linux.
+
 The [yaw PID tuning study](../docs/yaw-tuning.md) searches gains on training
 seeds and freezes one setting per strength before held-out evaluation. Run
 `python native/yaw_tuning.py` on Linux. Original gains remain the default.
