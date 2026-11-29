@@ -1,0 +1,10 @@
+{
+  "workflow_run": "https://github.com/avahsueh1/elodin-drone-sweep/actions/runs/46313985229",
+  "conclusion": "success",
+  "tests_passed": 29,
+  "flights": 4,
+  "combined_passes": 4,
+  "measurement_commit": "0987e38",
+  "downloaded_data_audit": "passed",
+  "scope": "Nominal, noise-free, level start at 10 m; stopped motors; no position hold"
+}

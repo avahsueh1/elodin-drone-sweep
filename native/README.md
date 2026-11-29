@@ -109,3 +109,14 @@ acceptance criteria, while retaining results for diagnosis.
 requested duration when necessary and exposes the extension. It supports turns
 smaller than 180 degrees from a zero heading in this initial demo. This uses true
 simulated attitude and fixed throttle, not an estimator or altitude/position hold.
+
+
+## Altitude hold
+
+Run `python native/altitude.py --out results/altitude-hold` in the locked Linux
+SDK environment, or dispatch `altitude-hold.yml`. This repeats both signed
+planned turns and both mixers with true-height/vertical-speed feedback targeting
+10 m. `python native/altitude_report.py results/altitude-hold` audits source/trace
+hashes and acceptance and regenerates the plot without needing the SDK.
+See [results and scope](../docs/altitude-hold.md). The earlier fixed-throttle
+maneuver remains reproducible through its original command and saved results.

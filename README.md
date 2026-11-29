@@ -4,7 +4,16 @@ A reproducible rate-control study using the actual Elodin Python SDK, with paire
 
 This uses `World.to_jax` and Elodin's `six_dof` integrator. The native Monte Carlo CLI, Cranelift backend, and hardware have not been validated here.
 
-## Latest: working yaw maneuver planner
+## Latest: altitude hold at 10 m
+
+The [altitude-hold milestone](docs/altitude-hold.md) passes the +/-90° turn and
+return with both mixers: **4/4 flights, 29 tests passed**. Height stays between
+9.554 m and 10.096 m, including stopped-motor startup, and finishes at 10.001 m.
+Both destinations retain final heading errors below 0.86°. This replaces the
+previous large climb with altitude feedback; it remains a deterministic,
+noise-free nominal demonstration, with no horizontal position hold.
+
+## First yaw maneuver milestone
 
 The [first application milestone](docs/maneuver-milestone.md) completes a 90°
 turn and return in both directions with both mixers: **4/4 planned flights pass,
