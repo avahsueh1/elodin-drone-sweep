@@ -187,7 +187,16 @@ def advance(clock: Clock) -> Clock:
     return clock + 1 / CONTROL_HZ
 
 
-def build(variant, profile, substeps=3, upstream_gyro=False, sensor_noise=True):
+def build(
+    variant,
+    profile,
+    substeps=3,
+    upstream_gyro=False,
+    sensor_noise=True,
+    rate_controller=None,
+    extra_archetypes=(),
+    observer=None,
+):
     cfg = configure(substeps)
     cfg.sensor_noise = sensor_noise
     plan = jnp.asarray(PROFILES[profile])
@@ -200,7 +209,8 @@ def build(variant, profile, substeps=3, upstream_gyro=False, sensor_noise=True):
     mixer = (
         motors.motor_input_to_pwm if variant == "before" else bootstrap.fixed_mixer()
     )
-    outer = target | control.rate_pid_state | rate_control | mixer
+    selected_controller = rate_control if rate_controller is None else rate_controller
+    outer = target | control.rate_pid_state | selected_controller | mixer
     effectors = (
         drone.gravity
         | drone.drag
@@ -223,6 +233,8 @@ def build(variant, profile, substeps=3, upstream_gyro=False, sensor_noise=True):
         | envelope
     )
     system = outer | drone.inner_loop(substeps, inner) | score | advance
+    if observer is not None:
+        system = system | observer
     world = el.World()
     world.spawn(
         [
@@ -233,6 +245,7 @@ def build(variant, profile, substeps=3, upstream_gyro=False, sensor_noise=True):
             control.AttitudeController(),
             telemetry.Telemetry(),
             Trial(),
+            *extra_archetypes,
         ],
         name="drone",
     )
