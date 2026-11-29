@@ -32,3 +32,37 @@ def test_candidate_grid_contains_controls():
         assert len(grid) == 55
         np.testing.assert_array_equal(grid[0], BASE)
         np.testing.assert_array_equal(grid[-1], BASE / strength)
+
+
+def test_selection_rejects_tracking_tradeoff_and_ground_crossing():
+    from yaw_tuning_analysis import select_candidates
+
+    rows = []
+    for mixer in ["before", "after"]:
+        for candidate, yaw, rp, ground in [
+            (0, 1.0, 1.0, False),
+            (1, 0.5, 1.03, False),
+            (2, 0.8, 1.01, False),
+            (3, 0.1, 0.9, True),
+        ]:
+            for trial in range(4):
+                rows.append(
+                    dict(
+                        strength=1.0,
+                        amplitude=0.4,
+                        dwell=1,
+                        mixer=mixer,
+                        candidate=candidate,
+                        trial=trial,
+                        normalized_yaw_rms=yaw,
+                        rp_rms=rp,
+                        ground=ground,
+                        tilt=False,
+                        p=1.0,
+                        i=0.0,
+                        d=0.0,
+                    )
+                )
+    scores, selected = select_candidates(rows)
+    assert selected["1.0"]["candidate"] == 2
+    assert [r["eligible"] for r in scores] == [True, False, True, False]

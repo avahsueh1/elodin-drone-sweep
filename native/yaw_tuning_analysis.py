@@ -28,7 +28,10 @@ def select_candidates(rows):
     for strength in sorted({r["strength"] for r in rows}):
         data = [r for r in rows if r["strength"] == strength]
         baseline = [r for r in data if r["candidate"] == 0]
-        group = lambda r: (r["amplitude"], r["dwell"], r["mixer"])
+
+        def group(r):
+            return (r["amplitude"], r["dwell"], r["mixer"])
+
         groups = sorted({group(r) for r in baseline})
         for candidate in sorted({r["candidate"] for r in data}):
             trial = [r for r in data if r["candidate"] == candidate]
