@@ -171,8 +171,8 @@ def batch(stage, selected=None):
     return records, inputs, gains
 
 
-def run_stage(stage, out, selected=None):
-    records, inputs, gains = batch(stage, selected)
+def run_stage(stage, out, selected=None, prepared=None):
+    records, inputs, gains = batch(stage, selected) if prepared is None else prepared
     np.savez(
         out / f"{stage}_inputs.npz",
         **dict(

@@ -69,6 +69,9 @@ def select_candidates(rows):
 
 def report(out):
     out = Path(out)
+    metadata = json.loads((out / "metadata.json").read_text())
+    strategies = metadata.get("strategies", ["baseline", "inverse", "tuned"])
+    trials_per_cell = metadata.get("evaluation_trials_per_cell", 32)
     with (out / "evaluation.csv").open() as f:
         rows = list(csv.DictReader(f))
     groups = sorted(
@@ -85,9 +88,9 @@ def report(out):
             == (strength, amplitude, dwell, mixer)
         ]
         baseline = {r["trial"]: r for r in data if r["strategy"] == "baseline"}
-        for strategy in ["baseline", "inverse", "tuned"]:
+        for strategy in strategies:
             a = {r["trial"]: r for r in data if r["strategy"] == strategy}
-            assert len(a) == len(baseline) == 32
+            assert len(a) == len(baseline) == trials_per_cell
             keep = [j for j in a if a[j]["ground"] == baseline[j]["ground"] == "False"]
             cell = dict(
                 strength=float(strength),
@@ -152,7 +155,7 @@ def report(out):
     write_csv(out / "paired.csv", paired)
     mixer_rows = []
     for strength in sorted({r["strength"] for r in rows}, key=float):
-        for strategy in ["baseline", "inverse", "tuned"]:
+        for strategy in strategies:
             data = [
                 r
                 for r in rows
@@ -199,7 +202,7 @@ def report(out):
     summary = []
     for strength in sorted({r["strength"] for r in cells}):
         for mixer in ["before", "after"]:
-            for strategy in ["baseline", "inverse", "tuned"]:
+            for strategy in strategies:
                 c = [
                     r
                     for r in cells
@@ -219,7 +222,7 @@ def report(out):
                         mean_normalized_yaw_rms=float(
                             np.mean([r["normalized_yaw_rms"] for r in c])
                         )
-                        if all(r["paired_airborne"] == 32 for r in c)
+                        if all(r["paired_airborne"] == trials_per_cell for r in c)
                         else None,
                         fail_to_pass=sum(r["fail_to_pass"] for r in c),
                         pass_to_fail=sum(r["pass_to_fail"] for r in c),
@@ -234,7 +237,7 @@ def report(out):
     fig, axes = plt.subplots(2, 2, figsize=(12, 8), constrained_layout=True)
     strengths = sorted({r["strength"] for r in cells})
     for col, mixer in enumerate(["before", "after"]):
-        for strategy in ["baseline", "inverse", "tuned"]:
+        for strategy in strategies:
             data = [
                 r for r in summary if r["mixer"] == mixer and r["strategy"] == strategy
             ]
@@ -265,7 +268,7 @@ def report(out):
             axes[row, col].legend()
             axes[row, col].grid(alpha=0.2)
     fig.suptitle(
-        "Held-out evaluation | 32 fresh seeds × 6 rapid-reversal profiles per point\nOne selected PID per motor strength, shared across both mixers"
+        f"Held-out evaluation | {trials_per_cell} fresh seeds × 6 rapid-reversal profiles per point\nGain strategies shared across both mixers"
     )
     fig.savefig(out / "heldout_comparison.png", dpi=160)
     plt.close(fig)
