@@ -170,3 +170,19 @@ three saved strength folders and regenerate paired comparisons and the plot.
 See [the design](../docs/rpm-strength-plan.md) and [results](../docs/rpm-strength.md).
 Nominal-strength cases all pass, but neither 0.8x nor 1.2x meets altitude
 acceptance with this frozen controller. No evaluation-driven retuning is included.
+
+## Adaptive motor-strength compensation
+
+Dispatch `strength-compensation.yml` to run the development gate before the
+fresh-seed evaluation. The controller estimates effective thrust strength from
+windowed vertical impulse and measured RPM; it never reads the trial multiplier.
+The existing gains and limits remain fixed. `recovery.runner(..., adaptive=True)`
+enables it; the default preserves the earlier nominal-model controller.
+
+Each stage runs strengths 0.8, 1, and 1.2, both controllers, both mixers,
+both starts and turn directions, and three RPM-noise levels. Download the six
+artifacts under `results/strength-compensation/{development,evaluation}/strength-N`.
+Then run `python native/strength_compensation_report.py results/strength-compensation`
+to audit provenance, paired inputs, acceptance and saved traces, and regenerate
+the summary and plot without the SDK. See the
+[predeclared design](../docs/strength-compensation-plan.md).

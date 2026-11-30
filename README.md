@@ -11,7 +11,15 @@ Recorded in the actual Elodin editor, with yaw and altitude plots, at labeled
 2x replay. This nominal, noise-free demonstration stays at 9.861-10.032 m.
 [Reproduction and verification](docs/editor-maneuver.md).
 
-## Latest: noisy RPM feedback and motor-strength mismatch
+## Latest: adaptive motor-strength compensation
+
+The [9,216-flight fresh-seed comparison](docs/strength-compensation.md) improves
+complete passes from **1,536/4,608 to 4,506/4,608** with online strength estimation.
+Both mixers have identical pass/fail outcomes. All adaptive flights settle near
+10 m, but 102 still leave the 9.5-10.5 m band during transients. Noisy-RPM-only
+passes are 3,000/3,072. **44 tests pass**; settings were frozen after development.
+
+## Noisy RPM feedback and motor-strength mismatch
 
 The [4,608-flight evaluation](docs/rpm-strength.md) keeps the recovery controller
 frozen and uses 64 fresh paired seeds. At nominal motor strength, all **1,536

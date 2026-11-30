@@ -1,0 +1,96 @@
+{
+  "run_url": "https://github.com/avahsueh1/elodin-drone-sweep/actions/runs/46484450030",
+  "code_commit": "2876263e9b5c5c31edf613b965df4486302cd4bb",
+  "tests_passed": 44,
+  "tests_note": "Same 44 distinct tests passed in each of six Linux jobs.",
+  "development_flights": 1152,
+  "evaluation_flights": 9216,
+  "seed_indices": 64,
+  "local_audit_passed": true,
+  "controller_comparison": {
+    "controller": {
+      "pairs": 4608,
+      "saved": 2970,
+      "harmed": 0
+    },
+    "mixer": {
+      "pairs": 4608,
+      "saved": 0,
+      "harmed": 0
+    }
+  },
+  "groups": [
+    {
+      "strength": 0.8,
+      "strategy": "baseline",
+      "flights": 1536,
+      "passed": 0,
+      "settled": 0,
+      "lowest_height": 8.88475651835092,
+      "highest_height": 10.126767172955956,
+      "worst_final_second_height_error": 0.9407506800157552,
+      "yaw_passed": 1536,
+      "ground": 0
+    },
+    {
+      "strength": 0.8,
+      "strategy": "adaptive",
+      "flights": 1536,
+      "passed": 1468,
+      "settled": 1536,
+      "lowest_height": 9.401780049950538,
+      "highest_height": 10.462947656412085,
+      "worst_final_second_height_error": 0.0915259737614047,
+      "yaw_passed": 1536,
+      "ground": 0
+    },
+    {
+      "strength": 1.0,
+      "strategy": "baseline",
+      "flights": 1536,
+      "passed": 1536,
+      "settled": 1536,
+      "lowest_height": 9.648101207150395,
+      "highest_height": 10.282101344503076,
+      "worst_final_second_height_error": 0.04662246047568708,
+      "yaw_passed": 1536,
+      "ground": 0
+    },
+    {
+      "strength": 1.0,
+      "strategy": "adaptive",
+      "flights": 1536,
+      "passed": 1536,
+      "settled": 1536,
+      "lowest_height": 9.593959485267176,
+      "highest_height": 10.35730650051361,
+      "worst_final_second_height_error": 0.06519855343472436,
+      "yaw_passed": 1536,
+      "ground": 0
+    },
+    {
+      "strength": 1.2,
+      "strategy": "baseline",
+      "flights": 1536,
+      "passed": 0,
+      "settled": 0,
+      "lowest_height": 9.792778082458415,
+      "highest_height": 11.684863458872455,
+      "worst_final_second_height_error": 0.4818716211859808,
+      "yaw_passed": 1536,
+      "ground": 0
+    },
+    {
+      "strength": 1.2,
+      "strategy": "adaptive",
+      "flights": 1536,
+      "passed": 1502,
+      "settled": 1536,
+      "lowest_height": 9.493843935335581,
+      "highest_height": 11.282247017901566,
+      "worst_final_second_height_error": 0.08057520280769914,
+      "yaw_passed": 1536,
+      "ground": 0
+    }
+  ]
+}
