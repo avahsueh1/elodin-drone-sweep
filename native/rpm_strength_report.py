@@ -206,7 +206,10 @@ def report(root):
                 label = f"{noise}, {'original' if mixer == 'before' else 'fixed'} mixer"
                 axes[0, col].plot(
                     x,
-                    [r["lowest_height"] for r in group],
+                    [
+                        max(10 - r["lowest_height"], r["highest_height"] - 10)
+                        for r in group
+                    ],
                     style,
                     marker="o",
                     color=color,
@@ -220,8 +223,13 @@ def report(root):
                     color=color,
                     label=label,
                 )
-        axes[0, col].axhline(9.5, color="red", alpha=0.5, label="9.5 m lower limit")
-        axes[0, col].set(title=f"{start} motors: lowest height", ylabel="Height (m)")
+        axes[0, col].axhline(
+            0.5, color="red", alpha=0.5, label="0.5 m allowed deviation"
+        )
+        axes[0, col].set(
+            title=f"{start} motors: worst height deviation",
+            ylabel="Distance from 10 m (m)",
+        )
         axes[1, col].set(
             title=f"{start} motors: complete passes",
             ylabel="Passes / 128",

@@ -4,7 +4,17 @@ A reproducible rate-control study using the actual Elodin Python SDK, with paire
 
 This uses `World.to_jax` and Elodin's `six_dof` integrator. The native Monte Carlo CLI, Cranelift backend, and hardware have not been validated here.
 
-## Latest: startup recovery and reduced yaw overshoot
+## Latest: noisy RPM feedback and motor-strength mismatch
+
+The [4,608-flight evaluation](docs/rpm-strength.md) keeps the recovery controller
+frozen and uses 64 fresh paired seeds. At nominal motor strength, all **1,536
+flights pass**, including both RPM-noise levels and both mixers; height remains
+9.629-10.164 m. Unknown 20% weaker or stronger motors fail altitude acceptance
+in every flight, even with exact RPM. All yaw tasks pass, with no ground crossings
+or mixer pass/fail changes. **39 tests pass**. Capped altitude integration and
+an unchanged nominal thrust model leave persistent height offsets.
+
+## Startup recovery and reduced yaw overshoot
 
 The [recovery and yaw-lead experiment](docs/recovery.md) completed **1,984
 executions and 35 passing tests**. Settings selected on eight development seeds

@@ -1,0 +1,65 @@
+{
+  "run_url": "https://github.com/avahsueh1/elodin-drone-sweep/actions/runs/46475972285",
+  "code_commit": "aef1e08b6158a1da857f8745a6b8e33e3c9c7992",
+  "tests_passed": 39,
+  "tests_note": "Same 39-test suite passed in each of the three Linux jobs; not 117 distinct tests.",
+  "evaluation_flights": 4608,
+  "seed_indices": 64,
+  "local_audit_passed": true,
+  "strength_diagnostics": [
+    {
+      "strength": 0.8,
+      "flights": 1536,
+      "passed": 0,
+      "yaw_passed": 1536,
+      "ground": 0,
+      "height_band_passes": 0,
+      "final_error_mean": 0.8731512958240518,
+      "max_final_error": 1.0081504064351154,
+      "retained_final_height_range": [
+        8.991854088287527,
+        9.031943071304529
+      ],
+      "retained_final_integral_range": [
+        2.0,
+        2.0
+      ]
+    },
+    {
+      "strength": 1.0,
+      "flights": 1536,
+      "passed": 1536,
+      "yaw_passed": 1536,
+      "ground": 0,
+      "height_band_passes": 1536,
+      "final_error_mean": 0.014514252359018487,
+      "max_final_error": 0.05072518018155847,
+      "retained_final_height_range": [
+        9.983976258789795,
+        9.989702637968806
+      ],
+      "retained_final_integral_range": [
+        0.5901661047060556,
+        0.7538099578659461
+      ]
+    },
+    {
+      "strength": 1.2,
+      "flights": 1536,
+      "passed": 0,
+      "yaw_passed": 1536,
+      "ground": 0,
+      "height_band_passes": 38,
+      "final_error_mean": 0.38413398989060443,
+      "max_final_error": 0.4978207143753064,
+      "retained_final_height_range": [
+        10.386289894800539,
+        10.387101945845323
+      ],
+      "retained_final_integral_range": [
+        -2.0,
+        -2.0
+      ]
+    }
+  ]
+}

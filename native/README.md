@@ -156,3 +156,17 @@ values are stored in `results/recovery/selected.json` after a successful run.
 The checked-in campaign selected `startup_gain=4.0` and `yaw_lead=1.2` seconds.
 All 512 combined evaluation flights pass; both settings were chosen before
 the evaluation. See the [results and assumptions](../docs/recovery.md).
+
+## Noisy RPM and motor strength
+
+The `rpm-strength.yml` workflow runs `rpm_strength.py` for strengths 0.8, 1,
+and 1.2. It freezes the selected recovery settings and compares exact,
+moderate, and stress RPM observations on 64 fresh paired seeds. The controller
+retains its nominal motor model; only physical hover initialization knows the
+actual strength. Noise levels are synthetic, and RPM is used only during startup.
+
+Run `python native/rpm_strength_report.py results/rpm-strength` to audit the
+three saved strength folders and regenerate paired comparisons and the plot.
+See [the design](../docs/rpm-strength-plan.md) and [results](../docs/rpm-strength.md).
+Nominal-strength cases all pass, but neither 0.8x nor 1.2x meets altitude
+acceptance with this frozen controller. No evaluation-driven retuning is included.
