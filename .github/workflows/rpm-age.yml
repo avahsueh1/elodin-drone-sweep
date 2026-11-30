@@ -1,0 +1,76 @@
+name: Tune RPM age compensation and evaluate fresh seeds
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  development:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        strength: ['0.8','1','1.2']
+        profile: [immediate, delay30, delay100, loss20, burst200, delay100_burst200]
+    env:
+      JAX_PLATFORMS: cpu
+      JAX_ENABLE_X64: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.9'
+      - run: python -m pip install -r native/requirements-lock.txt
+      - run: python -m pytest native/tests native/vendor/drone/test_util.py -q
+      - run: python native/rpm_age_sweep.py --stage development --profile ${{ matrix.profile }} --strength ${{ matrix.strength }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rpm-age-development-${{ matrix.profile }}-${{ matrix.strength }}
+          path: results/rpm-age/development/
+  select:
+    needs: development
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.9'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: rpm-age-development-*
+          merge-multiple: true
+          path: results/rpm-age/development
+      - run: python native/rpm_age_selection.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rpm-age-selection
+          path: results/rpm-age/selected.json
+  evaluation:
+    needs: select
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        strength: ['0.8','1','1.2']
+        profile: [immediate, delay30, delay100, loss20, burst200, delay100_burst200]
+    env:
+      JAX_PLATFORMS: cpu
+      JAX_ENABLE_X64: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.9'
+      - run: python -m pip install -r native/requirements-lock.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: rpm-age-selection
+          path: results/rpm-age
+      - run: python native/rpm_age_sweep.py --stage evaluation --profile ${{ matrix.profile }} --strength ${{ matrix.strength }} --selection results/rpm-age/selected.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rpm-age-evaluation-${{ matrix.profile }}-${{ matrix.strength }}
+          path: results/rpm-age/evaluation/

@@ -82,6 +82,7 @@ def runner(
     corrected_torque=False,
     startup_braking=0.0,
     rpm_transport=None,
+    rpm_age_policy="baseline",
 ):
     constants = motor_constants()
     regulator, _ = controller(
@@ -98,7 +99,10 @@ def runner(
 
         assert startup_gain == 4.0
         regulator = adaptive_controller(
-            rpm_noise, startup_braking=startup_braking, rpm_transport=rpm_transport
+            rpm_noise,
+            startup_braking=startup_braking,
+            rpm_transport=rpm_transport,
+            rpm_age_policy=rpm_age_policy,
         )
         extra.append(StrengthObserver())
     sim = build(
@@ -136,6 +140,11 @@ def runner(
                     *(
                         [sim.get(s, "rpm_transport", "drone")[31:].reshape(-1)]
                         if rpm_transport is not None
+                        else []
+                    ),
+                    *(
+                        [sim.get(s, "rpm_prediction", "drone")[91]]
+                        if rpm_age_policy != "baseline"
                         else []
                     ),
                     *(
