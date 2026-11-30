@@ -66,6 +66,7 @@ def runner(
     strength=1.0,
     rpm_noise="exact",
     adaptive=False,
+    diagnostics=False,
 ):
     constants = motor_constants()
     regulator, _ = controller(
@@ -108,6 +109,15 @@ def runner(
                     *(
                         [sim.get(s, "motor_strength_observer", "drone")]
                         if adaptive
+                        else []
+                    ),
+                    *(
+                        [
+                            sim.get(s, "motor_input", "drone"),
+                            sim.get(s, "rate_pid_state", "drone").reshape(-1),
+                            sim.get(s, "thrust", "drone"),
+                        ]
+                        if diagnostics
                         else []
                     ),
                 ]
