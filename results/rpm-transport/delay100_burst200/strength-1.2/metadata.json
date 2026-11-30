@@ -1,0 +1,21 @@
+{
+  "profile": "delay100_burst200",
+  "strength": 1.2,
+  "seed": 20261214,
+  "n": 64,
+  "gains": [
+    8.0
+  ],
+  "rpm_noise": "stress",
+  "transport_parameters": [
+    30,
+    0.0,
+    true
+  ],
+  "code_commit": "08f61ec067b9aa12de70d421393504ed1f4c4f25",
+  "hashes": {
+    "flights.json": "cd76f661a1a1ade352182bfb31445eb873ab52c667ebf0be403fea888b5216f0",
+    "inputs.npz": "00ed9ca5da00bfe51a4704403256e2253cf5828f30454cddefc61f021ed529fc",
+    "traces.npz": "8eae67fbe4b52069cdfe25a3b11fccb79e4e6b048da1e6fbba23cf1184326fb0"
+  }
+}

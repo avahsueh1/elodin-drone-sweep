@@ -206,3 +206,17 @@ folders under `results/startup-recovery`, plus the selection artifact at that
 root. `python native/startup_recovery_report.py` verifies saved selection,
 hashes, coverage, acceptance, fresh seeds and trajectories, then regenerates
 the summary and plot. See [the fixed design](../docs/startup-recovery-plan.md).
+
+
+### Delayed and missing RPM feedback
+
+`python native/rpm_transport_sweep.py --profile delay100_burst200 --strength 0.8`
+runs one frozen-controller worker on 64 fresh paired seeds. Profiles are
+`immediate`, `delay30`, `delay100`, `loss20`, `burst200`, and
+`delay100_burst200`; strengths are 0.8, 1, 1.2. All use stress RPM noise,
+both mixers/starts/turn directions, corrected torque and startup braking 8/s.
+`recovery.runner(..., adaptive=True, rpm_transport="delay100")` enables transport;
+the default `None` preserves the earlier controller behavior.
+
+`python native/rpm_transport_report.py` audits saved results and creates plots.
+See [results and limitations](../docs/rpm-transport.md) before using these settings.

@@ -1,0 +1,21 @@
+{
+  "profile": "loss20",
+  "strength": 1.2,
+  "seed": 20261214,
+  "n": 64,
+  "gains": [
+    8.0
+  ],
+  "rpm_noise": "stress",
+  "transport_parameters": [
+    0,
+    0.2,
+    false
+  ],
+  "code_commit": "08f61ec067b9aa12de70d421393504ed1f4c4f25",
+  "hashes": {
+    "flights.json": "b64029218f0593e0a3e83c5df768da68d19c7673ce552b38796c9120cf3a8d26",
+    "inputs.npz": "00ed9ca5da00bfe51a4704403256e2253cf5828f30454cddefc61f021ed529fc",
+    "traces.npz": "a96bbb5a2c9e67a1e6daa639ba811cc20dc1bb6c00ae96d659f2af9e9bb759d9"
+  }
+}

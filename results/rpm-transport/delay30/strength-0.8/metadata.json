@@ -1,0 +1,21 @@
+{
+  "profile": "delay30",
+  "strength": 0.8,
+  "seed": 20261214,
+  "n": 64,
+  "gains": [
+    8.0
+  ],
+  "rpm_noise": "stress",
+  "transport_parameters": [
+    9,
+    0.0,
+    false
+  ],
+  "code_commit": "08f61ec067b9aa12de70d421393504ed1f4c4f25",
+  "hashes": {
+    "flights.json": "db64de000ae543876e11dc11519c599253fbffca4a31773e49c8e9a37ade399f",
+    "inputs.npz": "00ed9ca5da00bfe51a4704403256e2253cf5828f30454cddefc61f021ed529fc",
+    "traces.npz": "ca9873255b42a8fe3b7720aa5e2990c1a26dc7d785a51c36fe3b98fea93251f8"
+  }
+}

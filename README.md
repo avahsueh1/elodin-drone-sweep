@@ -11,7 +11,15 @@ Recorded in the actual Elodin editor, with yaw and altitude plots, at labeled
 2x replay. This nominal, noise-free demonstration stays at 9.861-10.032 m.
 [Reproduction and verification](docs/editor-maneuver.md).
 
-## Latest: weak-motor startup recovery
+## Latest: delayed and missing RPM feedback
+
+Tested 9,216 native flights on 64 fresh paired seed indices with frozen control,
+both mixers and 0.8/1/1.2 motor strengths. A 30 ms delay and random 20% packet
+loss passed all flights; 100 ms delay and recurring outages exposed height and
+settling failures. Combined faults reached 13.192 m. Both mixers had identical
+pass/fail outcomes. [Report and plots](docs/rpm-transport.md).
+
+## Weak-motor startup recovery
 
 The [startup recovery study](docs/startup-recovery.md) tunes early downward-speed
 braking on separate development seeds, freezes gain 8, and evaluates 64 unseen
