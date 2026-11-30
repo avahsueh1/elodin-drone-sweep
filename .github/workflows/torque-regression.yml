@@ -1,0 +1,49 @@
+name: Reproduce drone reaction torque scaling
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sdk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.9'
+      - run: python -m pip install -r native/requirements-lock.txt
+      - name: Verify failing and passing physics regression on vendored source
+        run: python native/torque-regression/check.py native/vendor/drone
+      - name: Replay same failures with corrected torque physics
+        run: python native/overshoot_probe.py --corrected
+        env:
+          JAX_PLATFORMS: cpu
+          JAX_ENABLE_X64: 'true'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: torque-corrected-replays
+          path: results/overshoot-probe-corrected/
+  upstream-nix:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: elodin-sys/elodin
+          ref: f2c307d02f982cd6cd6ec8b15bca7ff6b6694827
+          path: .tools/elodin-torque
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            accept-flake-config = true
+      - name: Build and verify upstream in its Nix shell
+        working-directory: .tools/elodin-torque
+        run: |
+          nix develop --command bash -euc '
+            just install py
+            uv pip install pytest
+            uv run --no-project ../../native/torque-regression/check.py examples/drone
+          '
