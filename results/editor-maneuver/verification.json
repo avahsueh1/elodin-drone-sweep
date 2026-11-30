@@ -1,0 +1,24 @@
+{
+  "elodin": "0.21.1",
+  "model": "Nominal motors; stopped start; no sensor noise; corrected mixer; startup gain 4; yaw lead 1.2 seconds",
+  "duration": 29.74,
+  "samples": 8923,
+  "metrics": {
+    "passed": true,
+    "yaw_passed": true,
+    "altitude_passed": true,
+    "ground": false,
+    "min_height": 9.860993601936839,
+    "max_height": 10.032132835793165,
+    "peak_height_error": 0.13900639806316128,
+    "final_height_error": 0.002663482234595449,
+    "final_second_height_error": 0.0030593891093673165,
+    "final_second_vertical_speed": 0.0015185088077797747,
+    "outbound_error_deg": 0.04429680574833898,
+    "return_error_deg": 0.050904625927658244,
+    "overshoot_deg": 0.050904625927658244,
+    "heading_rms_deg": 1.1153139148076419,
+    "peak_yaw_rate": 0.31893794267522224,
+    "peak_tilt_deg": 0.00011178241562929458
+  }
+}

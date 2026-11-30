@@ -34,7 +34,6 @@ class Demo(el.Archetype):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--db-dir", default="results/editor-maneuver/db")
-    parser.add_argument("--live", action="store_true")
     args = parser.parse_args()
     plan = make_plan(90, max_acceleration=0.25 * 0.41332141725746246)
     regulator, _ = controller(startup_gain=4.0)
@@ -89,18 +88,6 @@ def main():
     )
     world.schematic(schematic, "maneuver.kdl")
     ticks = round(plan.end * 300)
-    if args.live:
-        world.run(
-            system,
-            simulation_rate=300.0,
-            telemetry_rate=300.0,
-            max_ticks=ticks,
-            generate_real_time=True,
-            interactive=False,
-            db_path=args.db_dir,
-            backend="jax",
-        )
-        return
     execution = world.build(
         system,
         simulation_rate=300.0,

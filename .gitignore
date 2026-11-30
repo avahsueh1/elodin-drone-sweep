@@ -8,3 +8,8 @@ results/quick/
 contributions/
 results/native-quick/
 results/native-smoke/
+results/editor-maneuver/db/
+results/editor-maneuver/editor-db.tar.gz
+results/editor-maneuver/*.log
+results/editor-maneuver/editor-check.png
+/assets/

@@ -1,0 +1,20 @@
+{
+  "simulation_run": "https://github.com/avahsueh1/elodin-drone-sweep/actions/runs/46480062088",
+  "simulation_source_commit": "0dc35c2",
+  "editor_version": "0.21.1+ac897fa",
+  "capture": "Actual Windows Elodin editor, FFmpeg gfxcapture (app-only Windows Graphics Capture); recorded database replay, no mouse/keyboard automation.",
+  "clip_frames": 450,
+  "clip_seconds": 15.0,
+  "resolution": [
+    1280,
+    764
+  ],
+  "fps": 30,
+  "playback_speed": 2,
+  "bytes": 1235069,
+  "sha256": "460bfbeb2d4eebdf6db4f85de1096751cb4710e327abe055f2ff52dd44edd9f1",
+  "trace_sha256": "d9a2d087538506129354ee83908c4e950abad73a8313eb9ae4d8d12bad0ffcdd",
+  "verification": "Full decode passed; representative frames inspected; loading trimmed; heading turns to 90 degrees and returns, editor timeline reaches tick 8922.",
+  "conditions": "Nominal motors, quiet sensors, fixed mixer, gain 4 and yaw lead 1.2. Does not depict the noisy strength-mismatch campaign.",
+  "database_cache": "C:/Users/avahs/AppData/Local/ElodinManeuverCapture/db"
+}

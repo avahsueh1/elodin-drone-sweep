@@ -1,0 +1,14 @@
+theme mode="dark" scheme="default"
+hsplit name="Drone maneuver" {
+    viewport name="90 degree yaw turn and return" pos="drone.world_pos + (0,0,0,0, 0.75,-1.15,0.85)" look_at="drone.world_pos" show_grid=#true active=#true share=0.68
+    vsplit share=0.32 {
+        graph "drone.demo_heading, drone.demo_target" name="Yaw: actual / planned (deg)"
+        graph "drone.demo_height" name="Altitude (m), target 10 m"
+    }
+}
+object_3d "drone.world_pos" {
+    glb path="edu-450-v2-drone.glb"
+}
+vector_arrow "(1,0,0)" origin="drone.world_pos" scale=0.45 body_frame=#true {
+    color 0 188 212
+}

@@ -4,6 +4,13 @@ A reproducible rate-control study using the actual Elodin Python SDK, with paire
 
 This uses `World.to_jax` and Elodin's `six_dof` integrator. The native Monte Carlo CLI, Cranelift backend, and hardware have not been validated here.
 
+## Actual editor clip
+
+[Watch/download the 15-second drone turn-and-return clip](results/editor-maneuver/drone-turn-return-discord.mp4).
+Recorded in the actual Elodin editor, with yaw and altitude plots, at labeled
+2x replay. This nominal, noise-free demonstration stays at 9.861-10.032 m.
+[Reproduction and verification](docs/editor-maneuver.md).
+
 ## Latest: noisy RPM feedback and motor-strength mismatch
 
 The [4,608-flight evaluation](docs/rpm-strength.md) keeps the recovery controller
