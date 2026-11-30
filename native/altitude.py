@@ -23,6 +23,7 @@ from maneuver import build
 from maneuver_plan import make_plan, score
 from yaw_shaping import torque_bound
 from run import source_hashes
+from rpm_feedback import measured_rpm
 
 Integral = ty.Annotated[
     jax.Array, el.Component("height_integral", el.ComponentType.F64)
@@ -52,7 +53,7 @@ def altitude_measurement_noise(seed, clock):
     return white * jnp.array([0.03, 0.05]) + bias * jnp.array([0.02, 0.03])
 
 
-def controller(measurement_noise=False, startup_gain=0.0):
+def controller(measurement_noise=False, startup_gain=0.0, rpm_noise="exact"):
     cfg = ex.configure()
     pwm, thrust, _, rpm = cfg.thrust_curve()
     k = float(np.linalg.lstsq(rpm[:, None] ** 2, thrust, rcond=None)[0][0])
@@ -81,7 +82,8 @@ def controller(measurement_noise=False, startup_gain=0.0):
             # Compensate rotor spin-up lag, fading out from 0.5 to 1 second.
             weight = jnp.clip((1.0 - clock) / 0.5, 0.0, 1.0)
             desired_rpm = jnp.sqrt(force / (4 * k))
-            actual_rpm = jnp.sqrt(jnp.mean(motor_rpm**2))
+            observed_rpm = measured_rpm(motor_rpm, seed, clock, rpm_noise)
+            actual_rpm = jnp.sqrt(jnp.mean(observed_rpm**2))
             requested_rpm = jnp.maximum(
                 0.0, desired_rpm + startup_gain * weight * (desired_rpm - actual_rpm)
             )

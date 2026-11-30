@@ -1,0 +1,29 @@
+name: Evaluate noisy RPM feedback and motor strength
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  experiment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        strength: ['0.8', '1', '1.2']
+    env:
+      JAX_PLATFORMS: cpu
+      JAX_ENABLE_X64: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.9'
+      - run: python -m pip install -r native/requirements-lock.txt
+      - run: python -m pytest native/tests native/vendor/drone/test_util.py -q
+      - run: python native/rpm_strength.py --strength ${{ matrix.strength }} --out results/rpm-strength/strength-${{ matrix.strength }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rpm-strength-${{ matrix.strength }}
+          path: results/rpm-strength/strength-${{ matrix.strength }}/
