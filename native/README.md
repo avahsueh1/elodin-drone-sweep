@@ -136,3 +136,23 @@ and regenerates the summary without the SDK. `flights.csv` includes every trial;
 zero and each cell's lowest-height flight, explicitly labeled in metadata.
 Noise affects the gyro and altitude measurements; orientation remains true
 simulated attitude. See the [predeclared design](../docs/altitude-robustness-plan.md).
+
+## Startup recovery and yaw lead
+
+Run `python native/recovery.py --out results/recovery` in the locked Linux SDK
+environment, or dispatch `recovery.yml`. This develops startup compensation and
+yaw lead on eight development seeds, freezes the selection, and evaluates the
+baseline/recovery/combined strategies on 64 unseen seeds. Motor initialization
+is an explicit `stopped` versus `hover` condition; scores retain the full startup
+window. `python native/recovery_report.py results/recovery` independently replays
+the selection from saved development scores, audits provenance/pairs, and plots
+the evaluation without the SDK. See the [fixed design](../docs/recovery-plan.md).
+
+The new control options default to zero in the existing maneuver and altitude
+APIs, preserving earlier experiments. `altitude.controller(startup_gain=...)`
+and `maneuver.build(yaw_lead=...)` expose the improvements for reuse; selected
+values are stored in `results/recovery/selected.json` after a successful run.
+
+The checked-in campaign selected `startup_gain=4.0` and `yaw_lead=1.2` seconds.
+All 512 combined evaluation flights pass; both settings were chosen before
+the evaluation. See the [results and assumptions](../docs/recovery.md).

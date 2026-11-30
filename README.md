@@ -4,7 +4,18 @@ A reproducible rate-control study using the actual Elodin Python SDK, with paire
 
 This uses `World.to_jax` and Elodin's `six_dof` integrator. The native Monte Carlo CLI, Cranelift backend, and hardware have not been validated here.
 
-## Latest: disturbed-start and sensor-noise evaluation
+## Latest: startup recovery and reduced yaw overshoot
+
+The [recovery and yaw-lead experiment](docs/recovery.md) completed **1,984
+executions and 35 passing tests**. Settings selected on eight development seeds
+were frozen before evaluation on 64 fresh seeds. Stopped-motor starts improve
+from **98/128 to 128/128 passes per mixer**; hover-thrust starts remain 128/128.
+The combined controller passes all 512 evaluation cases, keeps height between
+9.663 and 10.115 m, and cuts worst yaw overshoot from 11.18 to 1.69 degrees.
+No mixer pair changes pass/fail outcome. Startup compensation assumes exact
+simulated rotor RPM; this is not hardware or imperfect-RPM-telemetry validation.
+
+## Disturbed-start and sensor-noise evaluation
 
 A [388-flight evaluation](docs/altitude-robustness.md), with **32 tests passing**,
 keeps the controller frozen. Noise-only flights pass 64/64 per mixer. Disturbed

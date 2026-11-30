@@ -1,0 +1,106 @@
+{
+  "startup": {
+    "strategy": "startup_4",
+    "startup_gain": 4.0,
+    "yaw_lead": 0.0,
+    "eligible": true,
+    "failures": 0,
+    "worst_height_error": 0.24970209693818113,
+    "worst_overshoot": 10.25292103077732,
+    "mean_heading_rms": 5.463931204501053
+  },
+  "combined": {
+    "strategy": "lead_1.2",
+    "startup_gain": 4.0,
+    "yaw_lead": 1.2,
+    "eligible": true,
+    "failures": 0,
+    "worst_height_error": 0.24970209693818113,
+    "worst_overshoot": 0.8628033746259146,
+    "mean_heading_rms": 1.3548113515982845
+  },
+  "startup_scores": [
+    {
+      "strategy": "startup_0",
+      "startup_gain": 0.0,
+      "yaw_lead": 0.0,
+      "eligible": true,
+      "failures": 8,
+      "worst_height_error": 0.5419789266208941,
+      "worst_overshoot": 10.253068926919381,
+      "mean_heading_rms": 5.46438926922043
+    },
+    {
+      "strategy": "startup_1",
+      "startup_gain": 1.0,
+      "yaw_lead": 0.0,
+      "eligible": true,
+      "failures": 0,
+      "worst_height_error": 0.3082993457724239,
+      "worst_overshoot": 10.252923858390632,
+      "mean_heading_rms": 5.463940171735354
+    },
+    {
+      "strategy": "startup_2",
+      "startup_gain": 2.0,
+      "yaw_lead": 0.0,
+      "eligible": true,
+      "failures": 0,
+      "worst_height_error": 0.2668125071496288,
+      "worst_overshoot": 10.252966161275188,
+      "mean_heading_rms": 5.464039546380531
+    },
+    {
+      "strategy": "startup_4",
+      "startup_gain": 4.0,
+      "yaw_lead": 0.0,
+      "eligible": true,
+      "failures": 0,
+      "worst_height_error": 0.24970209693818113,
+      "worst_overshoot": 10.25292103077732,
+      "mean_heading_rms": 5.463931204501053
+    }
+  ],
+  "lead_scores": [
+    {
+      "strategy": "lead_0",
+      "startup_gain": 4.0,
+      "yaw_lead": 0.0,
+      "eligible": true,
+      "failures": 0,
+      "worst_height_error": 0.24970209693818113,
+      "worst_overshoot": 10.25292103077732,
+      "mean_heading_rms": 5.463931204501053
+    },
+    {
+      "strategy": "lead_0.4",
+      "startup_gain": 4.0,
+      "yaw_lead": 0.4,
+      "eligible": true,
+      "failures": 0,
+      "worst_height_error": 0.24970209693818113,
+      "worst_overshoot": 6.568884873603982,
+      "mean_heading_rms": 3.4159603219777104
+    },
+    {
+      "strategy": "lead_0.8",
+      "startup_gain": 4.0,
+      "yaw_lead": 0.8,
+      "eligible": true,
+      "failures": 0,
+      "worst_height_error": 0.24970209693818113,
+      "worst_overshoot": 2.8642281790630544,
+      "mean_heading_rms": 1.4976165843359268
+    },
+    {
+      "strategy": "lead_1.2",
+      "startup_gain": 4.0,
+      "yaw_lead": 1.2,
+      "eligible": true,
+      "failures": 0,
+      "worst_height_error": 0.24970209693818113,
+      "worst_overshoot": 0.8628033746259146,
+      "mean_heading_rms": 1.3548113515982845
+    }
+  ]
+}

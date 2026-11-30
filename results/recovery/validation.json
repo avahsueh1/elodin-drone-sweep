@@ -1,0 +1,11 @@
+{
+  "run_url": "https://github.com/avahsueh1/elodin-drone-sweep/actions/runs/46335381007",
+  "tests_passed": 35,
+  "development_flights": 448,
+  "evaluation_flights": 1536,
+  "mixer_pairs": 768,
+  "mixer_pass_fail_changes": 0,
+  "local_audit_passed": true,
+  "retained_traces": 16,
+  "validation": "Frozen selection re-derived from development scores; source/input/selection/trace hashes, seed separation, paired scores, retained trace shape/metrics/PWM limits verified on Linux and Windows."
+}
