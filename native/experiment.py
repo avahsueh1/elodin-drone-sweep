@@ -198,6 +198,7 @@ def build(
     observer=None,
     target_system=None,
     score_system=None,
+    as_world=False,
 ):
     cfg = configure(substeps)
     cfg.sensor_noise = sensor_noise
@@ -253,6 +254,8 @@ def build(
         ],
         name="drone",
     )
+    if as_world:
+        return world, system
     return world.to_jax(system, simulation_rate=CONTROL_HZ)
 
 
