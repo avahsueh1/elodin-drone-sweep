@@ -186,3 +186,23 @@ Then run `python native/strength_compensation_report.py results/strength-compens
 to audit provenance, paired inputs, acceptance and saved traces, and regenerate
 the summary and plot without the SDK. See the
 [predeclared design](../docs/strength-compensation-plan.md).
+
+## Weak-motor startup descent recovery
+
+`startup-recovery.yml` evaluates bounded early descent braking on development
+seed 20261212, selects a single gain across all tested strengths/noise/starts,
+and only then evaluates baseline versus that gain on seed 20261213.
+The controller uses corrected torque physics, noisy RPM and adaptive strength.
+No matched development failure may be introduced by an eligible candidate.
+
+The correction adds `gain * max(-measured_vertical_speed, 0)` to the existing
+acceleration demand, preserving its +/-4 cap. It fades between 1 and 1.5 seconds.
+Enable with `recovery.runner(..., adaptive=True, corrected_torque=True,
+startup_braking=gain)`; the default gain remains zero for historical replay.
+The chosen value is stored in `results/startup-recovery/selected.json`.
+
+Download development and evaluation artifacts into the corresponding strength
+folders under `results/startup-recovery`, plus the selection artifact at that
+root. `python native/startup_recovery_report.py` verifies saved selection,
+hashes, coverage, acceptance, fresh seeds and trajectories, then regenerates
+the summary and plot. See [the fixed design](../docs/startup-recovery-plan.md).

@@ -1,0 +1,31 @@
+{
+  "gain": 8.0,
+  "candidates": [
+    {
+      "gain": 0.0,
+      "harmed": 0,
+      "failures": 16,
+      "worst_height_error": 0.6013764814281117
+    },
+    {
+      "gain": 2.0,
+      "harmed": 0,
+      "failures": 0,
+      "worst_height_error": 0.46485511616409525
+    },
+    {
+      "gain": 4.0,
+      "harmed": 0,
+      "failures": 0,
+      "worst_height_error": 0.41801546494595243
+    },
+    {
+      "gain": 8.0,
+      "harmed": 0,
+      "failures": 0,
+      "worst_height_error": 0.39456518177073185
+    }
+  ],
+  "code_commit": "d83f7b0ed2b908d26a1771a5e2754de3ef1983f4",
+  "development_seed": 20261212
+}

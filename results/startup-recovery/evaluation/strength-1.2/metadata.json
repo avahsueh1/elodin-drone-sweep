@@ -1,0 +1,17 @@
+{
+  "stage": "evaluation",
+  "strength": 1.2,
+  "seed": 20261213,
+  "n": 64,
+  "gains": [
+    0.0,
+    8.0
+  ],
+  "selection_sha256": "bef98c23c8ba2f66c168dd5d1a324932f3c9e4b89f370fdf0741fbe38cbfa491",
+  "code_commit": "d83f7b0ed2b908d26a1771a5e2754de3ef1983f4",
+  "hashes": {
+    "flights.json": "16f95f3a8538aa7f215f39481ae058b9e5122e03050d6509f47f2356cb4b9c9f",
+    "inputs.npz": "4567d02bab5dfb990f41324d175f7a8f99475d119c96248380101a1e6ffb5e30",
+    "traces.npz": "4db0ab097edac3d4e5f062fa1a2223819ca2d3aff91c3c1b959d6ddd54d1c8d9"
+  }
+}

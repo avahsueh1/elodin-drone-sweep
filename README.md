@@ -11,7 +11,16 @@ Recorded in the actual Elodin editor, with yaw and altitude plots, at labeled
 2x replay. This nominal, noise-free demonstration stays at 9.861-10.032 m.
 [Reproduction and verification](docs/editor-maneuver.md).
 
-## Latest: fresh validation of corrected torque physics
+## Latest: weak-motor startup recovery
+
+The [startup recovery study](docs/startup-recovery.md) tunes early downward-speed
+braking on separate development seeds, freezes gain 8, and evaluates 64 unseen
+seed indices. The selected controller passes **3,072/3,072** noisy-RPM flights
+with both mixers and 0.8x/1x/1.2x motor strengths, versus 3,028/3,072 previously.
+Height stays at **9.648-10.446 m** including startup. All 44 failures are rescued,
+with no newly failed cases. **45 tests and the saved-data audit pass.**
+
+## Fresh validation of corrected torque physics
 
 The planner now offers corrected torque physics. A [9,216-flight paired study](docs/torque-validation.md)
 uses 64 fresh seed indices and frozen controls. Corrected-model passes are
