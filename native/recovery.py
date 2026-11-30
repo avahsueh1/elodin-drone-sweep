@@ -79,6 +79,7 @@ def runner(
     adaptive=False,
     diagnostics=False,
     corrected_torque=False,
+    startup_braking=0.0,
 ):
     constants = motor_constants()
     regulator, _ = controller(
@@ -92,7 +93,7 @@ def runner(
         )
 
         assert startup_gain == 4.0
-        regulator = adaptive_controller(rpm_noise)
+        regulator = adaptive_controller(rpm_noise, startup_braking=startup_braking)
         extra.append(StrengthObserver())
     sim = build(
         plan,

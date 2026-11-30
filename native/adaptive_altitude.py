@@ -15,6 +15,7 @@ from altitude import Integral, Diagnostics, altitude_measurement_noise
 from altitude_control import feedback, throttle_for_force
 from rpm_feedback import measured_rpm
 from strength_observer import update
+from startup_control import braking
 
 Estimate = ty.Annotated[
     jax.Array,
@@ -31,7 +32,7 @@ class StrengthObserver(el.Archetype):
     )
 
 
-def controller(rpm_noise="exact"):
+def controller(rpm_noise="exact", startup_braking=0.0):
     cfg = ex.configure()
     pwm, thrust, _, rpm = cfg.thrust_curve()
     k = float(np.linalg.lstsq(rpm[:, None] ** 2, thrust, rcond=None)[0][0])
@@ -58,6 +59,7 @@ def controller(rpm_noise="exact"):
         )
         effective_k = k * observer[0]
         acceleration, integral = feedback(height, speed, old, 1 / 300, jnp)
+        acceleration = braking(acceleration, speed, clock, startup_braking, jnp)
         force = mass * (9.81 + acceleration) / jnp.maximum(vertical, 0.3)
         weight = jnp.clip((1 - clock) / 0.5, 0.0, 1.0)
         desired = jnp.sqrt(force / (4 * effective_k))

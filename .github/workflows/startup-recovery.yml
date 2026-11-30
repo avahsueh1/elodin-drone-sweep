@@ -1,0 +1,81 @@
+name: Tune startup descent recovery and evaluate fresh seeds
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  development:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        strength: ['0.8','1','1.2']
+    env:
+      JAX_PLATFORMS: cpu
+      JAX_ENABLE_X64: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.9'
+      - run: python -m pip install -r native/requirements-lock.txt
+      - run: python -m pytest native/tests native/vendor/drone/test_util.py -q
+      - run: python native/startup_recovery.py --stage development --strength ${{ matrix.strength }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: startup-development-${{ matrix.strength }}
+          path: results/startup-recovery/development/strength-${{ matrix.strength }}/
+  select:
+    needs: development
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.9'
+      - uses: actions/download-artifact@v4
+        with:
+          name: startup-development-0.8
+          path: results/startup-recovery/development/strength-0.8
+      - uses: actions/download-artifact@v4
+        with:
+          name: startup-development-1
+          path: results/startup-recovery/development/strength-1
+      - uses: actions/download-artifact@v4
+        with:
+          name: startup-development-1.2
+          path: results/startup-recovery/development/strength-1.2
+      - run: python native/startup_selection.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: startup-selection
+          path: results/startup-recovery/selected.json
+  evaluation:
+    needs: select
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        strength: ['0.8','1','1.2']
+    env:
+      JAX_PLATFORMS: cpu
+      JAX_ENABLE_X64: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.9'
+      - uses: actions/download-artifact@v4
+        with:
+          name: startup-selection
+          path: results/startup-recovery
+      - run: python -m pip install -r native/requirements-lock.txt
+      - run: python native/startup_recovery.py --stage evaluation --strength ${{ matrix.strength }} --selection results/startup-recovery/selected.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: startup-evaluation-${{ matrix.strength }}
+          path: results/startup-recovery/evaluation/strength-${{ matrix.strength }}/
