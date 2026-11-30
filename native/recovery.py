@@ -33,7 +33,9 @@ def motor_constants():
     return cfg, pwm, rpm, k, kq
 
 
-def initialize_hover(sim, state, euler, constants, strength=1.0):
+def initialize_hover(
+    sim, state, euler, constants, strength=1.0, corrected_torque=False
+):
     cfg, pwm, rpm, k, kq = constants
     k, kq = k * strength, kq * strength
     vertical = jnp.cos(euler[0]) * jnp.cos(euler[1])
@@ -50,7 +52,16 @@ def initialize_hover(sim, state, euler, constants, strength=1.0):
         ("motor_rpm", jnp.full(4, rotor)),
         ("motor_pwm", jnp.full(4, motor_pwm)),
         ("thrust", jnp.full(4, rotor**2 * k)),
-        ("torque", rotor**2 * kq * jnp.asarray(cfg.frame.motor_matrix)[2]),
+        (
+            "torque",
+            rotor**2
+            * kq
+            * (
+                jnp.sign(jnp.asarray(cfg.frame.motor_matrix)[2])
+                if corrected_torque
+                else jnp.asarray(cfg.frame.motor_matrix)[2]
+            ),
+        ),
     ]:
         state = sim.set(state, name, "drone", value)
     return state
@@ -67,6 +78,7 @@ def runner(
     rpm_noise="exact",
     adaptive=False,
     diagnostics=False,
+    corrected_torque=False,
 ):
     constants = motor_constants()
     regulator, _ = controller(
@@ -89,6 +101,7 @@ def runner(
         extra_archetypes=extra,
         sensor_noise=True,
         yaw_lead=yaw_lead,
+        corrected_torque=corrected_torque,
     )
 
     def one(seed, euler, rates, velocity, height):
@@ -96,7 +109,9 @@ def runner(
             sim, jnp.array([1.0, strength, 0.4]), seed, euler, rates, velocity, height
         )
         if motor_start == "hover":
-            state = initialize_hover(sim, state, euler, constants, strength)
+            state = initialize_hover(
+                sim, state, euler, constants, strength, corrected_torque
+            )
 
         def step(s, _):
             s = sim.step_fn(s)

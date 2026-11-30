@@ -62,6 +62,7 @@ def build(
     sensor_noise=False,
     yaw_lead=0.0,
     as_world=False,
+    corrected_torque=False,
 ):
     ticks = round(plan.end * plan.hz)
     references = jnp.asarray(trajectory(plan, np.arange(ticks) / plan.hz, abrupt))
@@ -92,6 +93,7 @@ def build(
         extra_archetypes=[FlightLog(), *extra_archetypes],
         observer=observe,
         as_world=as_world,
+        corrected_torque=corrected_torque,
     )
 
 

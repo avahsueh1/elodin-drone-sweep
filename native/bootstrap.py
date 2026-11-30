@@ -8,6 +8,20 @@ VENDOR = Path(__file__).resolve().parent / "vendor" / "drone"
 sys.path.insert(0, str(VENDOR))
 
 
+def corrected_motor_response():
+    source_path = VENDOR / "sim.py"
+    source = source_path.read_text(encoding="utf-8")
+    old = "torque = rpm**2 * torque_constant * yaw_factor"
+    new = "torque = rpm**2 * torque_constant * jnp.sign(yaw_factor)"
+    if source.count(old) != 1:
+        raise RuntimeError("Pinned motor model changed; refusing ambiguous patch")
+    module = types.ModuleType("sim_corrected_torque")
+    module.__file__ = str(source_path)
+    sys.modules[module.__name__] = module
+    exec(compile(source.replace(old, new), str(source_path), "exec"), module.__dict__)
+    return module.motor_thrust_response
+
+
 def fixed_mixer():
     source_path = VENDOR / "motors.py"
     source = source_path.read_text(encoding="utf-8")

@@ -199,6 +199,7 @@ def build(
     target_system=None,
     score_system=None,
     as_world=False,
+    corrected_torque=False,
 ):
     cfg = configure(substeps)
     cfg.sensor_noise = sensor_noise
@@ -218,7 +219,11 @@ def build(
     effectors = (
         drone.gravity
         | drone.drag
-        | drone.motor_thrust_response
+        | (
+            bootstrap.corrected_motor_response()
+            if corrected_torque
+            else drone.motor_thrust_response
+        )
         | scale_motors
         | drone.body_thrust
         | drone.apply_body_forces
