@@ -1,0 +1,10 @@
+{
+  "flights": 3072,
+  "pairs": 1536,
+  "saved": 0,
+  "harmed": 8,
+  "passed_before": 1448,
+  "passed_corrected": 1440,
+  "lowest_corrected": 9.367680393883562,
+  "highest_corrected": 10.315621177019445
+}

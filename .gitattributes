@@ -4,3 +4,4 @@ native/** text eol=lf
 results/strength-compensation/** -text
 results/overshoot-probe/** -text
 results/overshoot-probe-corrected/** -text
+results/torque-validation/** -text whitespace=cr-at-eol

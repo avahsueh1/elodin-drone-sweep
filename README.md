@@ -11,7 +11,16 @@ Recorded in the actual Elodin editor, with yaw and altitude plots, at labeled
 2x replay. This nominal, noise-free demonstration stays at 9.861-10.032 m.
 [Reproduction and verification](docs/editor-maneuver.md).
 
-## Latest: upstream reaction-torque bug found
+## Latest: fresh validation of corrected torque physics
+
+The planner now offers corrected torque physics. A [9,216-flight paired study](docs/torque-validation.md)
+uses 64 fresh seed indices and frozen controls. Corrected-model passes are
+1,440/1,536 at 0.8x motor strength and 1,536/1,536 at both 1x and 1.2x.
+Both mixers have identical pass/fail outcomes. The fix saves 18 strong-motor
+cases but introduces eight weak-motor failures. All remaining failures are weak
+stopped starts; startup recovery is the next controller milestone. 44 tests pass.
+
+## Upstream reaction-torque bug found
 
 The [overshoot investigation](docs/overshoot-investigation.md) found that the
 original drone physics halves fitted motor reaction torque by reusing normalized

@@ -1,0 +1,12 @@
+{
+  "run_url": "https://github.com/avahsueh1/elodin-drone-sweep/actions/runs/46496429413",
+  "code_commit": "6abec29051598f3d75ff3a1374c93cb2a9d61d8b",
+  "tests_passed": 44,
+  "evaluation_flights": 9216,
+  "seed_indices": 64,
+  "local_audit_passed": true,
+  "corrected_passes": 4512,
+  "original_passes": 4502,
+  "saved": 18,
+  "harmed": 8
+}

@@ -1,0 +1,12 @@
+{
+  "seed": 20261211,
+  "seed_indices": 64,
+  "code_commit": "6abec29051598f3d75ff3a1374c93cb2a9d61d8b",
+  "hashes": {
+    "flights.json": "33c9b67f0a53f86496340112ba41fe4ebcb7710987ddc0e73712d54af6cb6160",
+    "inputs.npz": "9407e5aa13394a50bcd893f872737fc54f7a96bd8ed82906324784342c5f8dbf",
+    "traces.npz": "aa4dca2d170e8c52025a92c2963ccd6db75d83085881ae0988db9e148c440b16",
+    "summary.json": "c84d0af52e17d1ae5b07cf5389ed7470923aaedfd83eb43206414c9b315f3d9a"
+  },
+  "selection": "Lowest and highest altitude cases per cell, 30Hz plus extrema and final sample; selected after execution."
+}
