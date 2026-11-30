@@ -1,0 +1,24 @@
+{
+  "profile": "delay100",
+  "strength": 1.0,
+  "seed": 20261216,
+  "n": 64,
+  "policies": [
+    "baseline",
+    "age10"
+  ],
+  "stage": "evaluation",
+  "selection_sha256": "ef158b451f316e5b9ddf3f5fed136a14593b065d7ba288c72dc488f455252272",
+  "rpm_noise": "stress",
+  "transport_parameters": [
+    30,
+    0.0,
+    false
+  ],
+  "code_commit": "82e88efb7c3bbb7edf22f0295e7bf5f089e751e3",
+  "hashes": {
+    "flights.json": "addc5b543b0c143bbf75283d1c0551f411f36f78f49a1201a394104399d772ff",
+    "inputs.npz": "133e9a53d0c02c3491fabcb64bcf55c527db0cc348d33ffb42887a1dabde8013",
+    "traces.npz": "784a69c0442bc7b82917ee0129727b719535891b5e64b686ac5453f287402b00"
+  }
+}

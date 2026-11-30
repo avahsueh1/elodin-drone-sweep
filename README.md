@@ -11,7 +11,16 @@ Recorded in the actual Elodin editor, with yaw and altitude plots, at labeled
 2x replay. This nominal, noise-free demonstration stays at 9.861-10.032 m.
 [Reproduction and verification](docs/editor-maneuver.md).
 
-## Latest: delayed and missing RPM feedback
+## Latest: age-aware RPM compensation
+
+Tuned on separate development seeds, then froze the 10 ms age transition and
+ran 18,432 paired old/new native flights on 64 fresh seed indices. All 9,216
+new-controller flights stayed within 9.598-10.340 m; full passes improved from
+8,046 to 9,200 with no new failures. Sixteen outage cases still miss the speed
+settling limit. Both mixers had identical outcomes across motor strengths.
+[Report, assumptions and comparison plot](docs/rpm-age.md).
+
+## Delayed and missing RPM feedback
 
 Tested 9,216 native flights on 64 fresh paired seed indices with frozen control,
 both mixers and 0.8/1/1.2 motor strengths. A 30 ms delay and random 20% packet

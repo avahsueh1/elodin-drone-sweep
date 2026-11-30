@@ -1,0 +1,35 @@
+{
+  "policy": "age10",
+  "candidates": [
+    {
+      "policy": "baseline",
+      "failures": 228,
+      "new_failures": 0,
+      "objective": 228,
+      "worst_height_error": 3.059577076056744
+    },
+    {
+      "policy": "age10",
+      "failures": 0,
+      "new_failures": 0,
+      "objective": 0,
+      "worst_height_error": 0.3526248859734853
+    },
+    {
+      "policy": "age30",
+      "failures": 0,
+      "new_failures": 0,
+      "objective": 0,
+      "worst_height_error": 0.3533704060157081
+    },
+    {
+      "policy": "age100",
+      "failures": 0,
+      "new_failures": 0,
+      "objective": 0,
+      "worst_height_error": 0.3536868088231664
+    }
+  ],
+  "code_commit": "82e88efb7c3bbb7edf22f0295e7bf5f089e751e3",
+  "development_seed": 20261215
+}

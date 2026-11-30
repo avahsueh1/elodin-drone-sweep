@@ -1,0 +1,26 @@
+{
+  "profile": "burst200",
+  "strength": 1.0,
+  "seed": 20261215,
+  "n": 12,
+  "policies": [
+    "baseline",
+    "age10",
+    "age30",
+    "age100"
+  ],
+  "stage": "development",
+  "selection_sha256": null,
+  "rpm_noise": "stress",
+  "transport_parameters": [
+    0,
+    0.0,
+    true
+  ],
+  "code_commit": "82e88efb7c3bbb7edf22f0295e7bf5f089e751e3",
+  "hashes": {
+    "flights.json": "9bb5a71e6fd028e778424a7a6534065fe68f8d84eff8c0ad40cc19e41ac523e9",
+    "inputs.npz": "948b8d078cba289e5e096fa1ac9c7a8e2a2ed28191b1a391ddb2c7a78fa0018f",
+    "traces.npz": "54d30e8c8d17a7c500ba106f1f3282487921c86996e6d4f9d65d2303ef011d03"
+  }
+}

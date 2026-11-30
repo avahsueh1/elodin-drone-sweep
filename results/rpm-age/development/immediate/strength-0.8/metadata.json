@@ -1,0 +1,26 @@
+{
+  "profile": "immediate",
+  "strength": 0.8,
+  "seed": 20261215,
+  "n": 12,
+  "policies": [
+    "baseline",
+    "age10",
+    "age30",
+    "age100"
+  ],
+  "stage": "development",
+  "selection_sha256": null,
+  "rpm_noise": "stress",
+  "transport_parameters": [
+    0,
+    0.0,
+    false
+  ],
+  "code_commit": "82e88efb7c3bbb7edf22f0295e7bf5f089e751e3",
+  "hashes": {
+    "flights.json": "63650db02aba504685cd496243a7b6743c10ce45a41808eb1d0ee555e59c0fc1",
+    "inputs.npz": "948b8d078cba289e5e096fa1ac9c7a8e2a2ed28191b1a391ddb2c7a78fa0018f",
+    "traces.npz": "3824329d8e32958100eb8880f4e634c8794ef6d169060d08559b5463be0e9fc3"
+  }
+}

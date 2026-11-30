@@ -1,0 +1,26 @@
+{
+  "profile": "loss20",
+  "strength": 1.0,
+  "seed": 20261215,
+  "n": 12,
+  "policies": [
+    "baseline",
+    "age10",
+    "age30",
+    "age100"
+  ],
+  "stage": "development",
+  "selection_sha256": null,
+  "rpm_noise": "stress",
+  "transport_parameters": [
+    0,
+    0.2,
+    false
+  ],
+  "code_commit": "82e88efb7c3bbb7edf22f0295e7bf5f089e751e3",
+  "hashes": {
+    "flights.json": "22e6e46bc072db1256cf121c8d5ae403f5b236e1d617dffa2e4af976b515732e",
+    "inputs.npz": "948b8d078cba289e5e096fa1ac9c7a8e2a2ed28191b1a391ddb2c7a78fa0018f",
+    "traces.npz": "71835b17dfdf40b886081c165492a5079bf3d04cfafb4f349ad01c16b52b0e4d"
+  }
+}

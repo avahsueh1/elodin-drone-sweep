@@ -220,3 +220,16 @@ the default `None` preserves the earlier controller behavior.
 
 `python native/rpm_transport_report.py` audits saved results and creates plots.
 See [results and limitations](../docs/rpm-transport.md) before using these settings.
+
+
+### Age-aware RPM compensation
+
+Use `rpm_age_policy="age10"` alongside `adaptive=True`,
+`corrected_torque=True`, `startup_braking=8.0` and the chosen `rpm_transport`
+in `recovery.runner`. This projects aged telemetry using prior PWM commands
+and the nominal motor response model. Default `baseline` preserves history.
+
+`python native/rpm_age_sweep.py --stage evaluation --profile delay100_burst200 --strength 0.8 --selection results/rpm-age/selected.json`
+reproduces one held-out worker in the pinned environment.
+`python native/rpm_age_report.py` audits data and generates summaries/plots.
+See [results, remaining settling failures and model assumptions](../docs/rpm-age.md).
