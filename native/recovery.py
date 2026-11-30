@@ -65,16 +65,27 @@ def runner(
     ticks=None,
     strength=1.0,
     rpm_noise="exact",
+    adaptive=False,
 ):
     constants = motor_constants()
     regulator, _ = controller(
         measurement_noise=True, startup_gain=startup_gain, rpm_noise=rpm_noise
     )
+    extra = [Altitude()]
+    if adaptive:
+        from adaptive_altitude import (
+            StrengthObserver,
+            controller as adaptive_controller,
+        )
+
+        assert startup_gain == 4.0
+        regulator = adaptive_controller(rpm_noise)
+        extra.append(StrengthObserver())
     sim = build(
         plan,
         mixer,
         rate_controller=regulator,
-        extra_archetypes=[Altitude()],
+        extra_archetypes=extra,
         sensor_noise=True,
         yaw_lead=yaw_lead,
     )
@@ -94,6 +105,11 @@ def runner(
                     sim.get(s, "world_vel", "drone")[-1:],
                     sim.get(s, "height_control", "drone"),
                     sim.get(s, "motor_rpm", "drone"),
+                    *(
+                        [sim.get(s, "motor_strength_observer", "drone")]
+                        if adaptive
+                        else []
+                    ),
                 ]
             )
 
