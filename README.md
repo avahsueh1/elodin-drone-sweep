@@ -11,7 +11,17 @@ Recorded in the actual Elodin editor, with yaw and altitude plots, at labeled
 2x replay. This nominal, noise-free demonstration stays at 9.861-10.032 m.
 [Reproduction and verification](docs/editor-maneuver.md).
 
-## Latest: adaptive motor-strength compensation
+## Latest: upstream reaction-torque bug found
+
+The [overshoot investigation](docs/overshoot-investigation.md) found that the
+original drone physics halves fitted motor reaction torque by reusing normalized
+mixer weights. [Upstream PR #1019](https://github.com/elodin-sys/elodin/pull/1019)
+corrects this and adds regression tests. The worst selected replay improves
+from 11.282 m to 10.265 m without controller changes. Eight tests pass on both
+SDK 0.21.0 and 0.21.1; full source build was blocked by runner disk space.
+The weak-motor startup dip remains. This is a targeted replay, not fresh-seed validation.
+
+## Adaptive motor-strength compensation
 
 The [9,216-flight fresh-seed comparison](docs/strength-compensation.md) improves
 complete passes from **1,536/4,608 to 4,506/4,608** with online strength estimation.

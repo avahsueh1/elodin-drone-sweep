@@ -1,0 +1,24 @@
+{
+  "upstream_pr": "https://github.com/elodin-sys/elodin/pull/1019",
+  "upstream_base": "f2c307d02f982cd6cd6ec8b15bca7ff6b6694827",
+  "upstream_head": "a2327fce67d24e855a777ebf018ee0ed7d89ce71",
+  "original_replay_run": 46489814667,
+  "corrected_replay_run": 46490748176,
+  "upstream_patch_check_run": 46491894543,
+  "original_reproduced_flights": 32,
+  "paired_physics_replays": 32,
+  "saved": 8,
+  "harmed": 0,
+  "tests_per_sdk": 8,
+  "sdk_versions": [
+    "0.21.0",
+    "0.21.1"
+  ],
+  "red_green_regression": {
+    "before_failed": 2,
+    "after_passed": 2
+  },
+  "full_source_build": "Not reached: runner disk exhausted during nix develop environment realization",
+  "local_trace_audit_passed": true,
+  "fresh_seed_evaluation": false
+}

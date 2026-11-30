@@ -2,3 +2,5 @@ native/** text eol=lf
 *.png binary
 # Preserve exact artifact bytes used by the campaign provenance hashes.
 results/strength-compensation/** -text
+results/overshoot-probe/** -text
+results/overshoot-probe-corrected/** -text

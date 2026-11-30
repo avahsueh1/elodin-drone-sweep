@@ -1,0 +1,7 @@
+{
+  "code_commit": "81c039487a527f194f0086eb47b3232eb415e7e5",
+  "trace_sha256": "abb52a2e49b3c78bfeaaff8edd0b82b7f9d2602b4684f21c077337158d978158",
+  "flights": 32,
+  "original_score_reproduction": true,
+  "columns": "Original 24 baseline or 29 adaptive; then input4, PID9 row-major, actual per-motor thrust4."
+}

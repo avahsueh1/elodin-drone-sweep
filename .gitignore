@@ -13,3 +13,5 @@ results/editor-maneuver/editor-db.tar.gz
 results/editor-maneuver/*.log
 results/editor-maneuver/editor-check.png
 /assets/
+results/overshoot-probe/traces.npz
+results/overshoot-probe-corrected/traces.npz

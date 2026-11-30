@@ -1,0 +1,9 @@
+{
+  "code_commit": "abb3e9bf771a2bb3a65c5fcdf6d21ed9c637e20c",
+  "trace_sha256": "12ed83d93001120400db4460ebc5085bb0d660bf7bd3f6c7ecbd18ebb20c3118",
+  "flights": 32,
+  "original_score_reproduction": false,
+  "corrected_torque": true,
+  "motor_model_sha256": "0ecea42a6fb28ff780c85623e4140b0dc8de35d885e40ca8bcc3e3e47018cdce",
+  "columns": "Original 24 baseline or 29 adaptive; then input4, PID9 row-major, actual per-motor thrust4."
+}
