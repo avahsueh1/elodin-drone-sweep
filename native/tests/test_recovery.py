@@ -44,7 +44,7 @@ def test_hover_initialization_is_force_and_rpm_consistent():
         jnp.float64(10.0),
     )
     assert np.all(np.asarray(sim.get(state, "motor_rpm", "drone")) == 0)
-    state = initialize_hover(sim, state, euler)
+    state = initialize_hover(sim, state, euler, motor_constants())
     cfg, pwm_ref, rpm_ref, k, kq = motor_constants()
     rpm = np.asarray(sim.get(state, "motor_rpm", "drone"))
     pwm = np.asarray(sim.get(state, "motor_pwm", "drone"))
@@ -59,3 +59,18 @@ def test_hover_initialization_is_force_and_rpm_consistent():
         thrust.sum() * np.cos(0.1) * np.cos(-0.05), cfg.mass * 9.81, rtol=1e-12
     )
     np.testing.assert_allclose(torque.sum(), 0, atol=1e-12)
+
+
+def test_hover_initialization_runs_inside_batched_compilation():
+    plan = make_plan(max_acceleration=0.25 * torque_bound()["nominal_acceleration"])
+    args = (
+        np.array([123, 124], dtype=np.uint64),
+        np.array([[0.05, 0, 0], [-0.05, 0.05, 0]]),
+        np.zeros((2, 3)),
+        np.zeros((2, 3)),
+        np.full(2, 10.0),
+    )
+    trace = np.asarray(runner(plan, "after", 2.0, 0.8, "hover", ticks=30)(*args))
+    assert trace.shape == (2, 30, 24) and np.isfinite(trace).all()
+    assert (trace[:, :, 20:] > 0).all()
+    assert abs(trace[:, 0, 7] - 10).max() < 1e-3

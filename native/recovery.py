@@ -33,8 +33,8 @@ def motor_constants():
     return cfg, pwm, rpm, k, kq
 
 
-def initialize_hover(sim, state, euler):
-    cfg, pwm, rpm, k, kq = motor_constants()
+def initialize_hover(sim, state, euler, constants):
+    cfg, pwm, rpm, k, kq = constants
     vertical = jnp.cos(euler[0]) * jnp.cos(euler[1])
     force = cfg.mass * 9.81 / jnp.maximum(vertical, 0.3)
     rotor = jnp.sqrt(force / (4 * k))
@@ -56,6 +56,7 @@ def initialize_hover(sim, state, euler):
 
 
 def runner(plan, mixer, startup_gain, yaw_lead, motor_start, ticks=None):
+    constants = motor_constants()
     regulator, _ = controller(measurement_noise=True, startup_gain=startup_gain)
     sim = build(
         plan,
@@ -71,7 +72,7 @@ def runner(plan, mixer, startup_gain, yaw_lead, motor_start, ticks=None):
             sim, jnp.array([1.0, 1.0, 0.4]), seed, euler, rates, velocity, height
         )
         if motor_start == "hover":
-            state = initialize_hover(sim, state, euler)
+            state = initialize_hover(sim, state, euler, constants)
 
         def step(s, _):
             s = sim.step_fn(s)
