@@ -22,8 +22,17 @@ jobs:
           mkdir -p "$ELODIN_ASSETS"
           curl -fL https://media.githubusercontent.com/media/elodin-sys/elodin/f2c307d02f982cd6cd6ec8b15bca7ff6b6694827/assets/edu-450-v2-drone.glb -o "$ELODIN_ASSETS/edu-450-v2-drone.glb"
       - run: python native/editor_maneuver.py
+      - name: Package sparse editor database
+        run: |
+          du -sh results/editor-maneuver/db
+          du -sh --apparent-size results/editor-maneuver/db
+          tar --sparse --format=pax -czf results/editor-maneuver/editor-db.tar.gz -C results/editor-maneuver db
+          ls -lh results/editor-maneuver/editor-db.tar.gz
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: editor-maneuver
-          path: results/editor-maneuver/
+          path: |
+            results/editor-maneuver/editor-db.tar.gz
+            results/editor-maneuver/trace.npz
+            results/editor-maneuver/verification.json
