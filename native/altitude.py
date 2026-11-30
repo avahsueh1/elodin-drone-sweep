@@ -52,7 +52,7 @@ def altitude_measurement_noise(seed, clock):
     return white * jnp.array([0.03, 0.05]) + bias * jnp.array([0.02, 0.03])
 
 
-def controller(measurement_noise=False):
+def controller(measurement_noise=False, startup_gain=0.0):
     cfg = ex.configure()
     pwm, thrust, _, rpm = cfg.thrust_curve()
     k = float(np.linalg.lstsq(rpm[:, None] ** 2, thrust, rcond=None)[0][0])
@@ -67,6 +67,7 @@ def controller(measurement_noise=False):
         old: Integral,
         clock: ex.Clock,
         seed: ex.TrialSeed,
+        motor_rpm: motors.MotorRpm,
     ) -> tuple[motors.MotorInput, Integral, Diagnostics]:
         height, vertical_speed = pos.linear()[2], vel.linear()[2]
         if measurement_noise:
@@ -76,6 +77,15 @@ def controller(measurement_noise=False):
         acceleration, integral = feedback(height, vertical_speed, old, 1 / 300, jnp)
         vertical = (pos.angular() @ jnp.array([0.0, 0.0, 1.0]))[2]
         force = mass * (9.81 + acceleration) / jnp.maximum(vertical, 0.3)
+        if startup_gain:
+            # Compensate rotor spin-up lag, fading out from 0.5 to 1 second.
+            weight = jnp.clip((1.0 - clock) / 0.5, 0.0, 1.0)
+            desired_rpm = jnp.sqrt(force / (4 * k))
+            actual_rpm = jnp.sqrt(jnp.mean(motor_rpm**2))
+            requested_rpm = jnp.maximum(
+                0.0, desired_rpm + startup_gain * weight * (desired_rpm - actual_rpm)
+            )
+            force = 4 * k * requested_rpm**2
         throttle = throttle_for_force(
             force,
             k,

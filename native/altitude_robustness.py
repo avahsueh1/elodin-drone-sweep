@@ -27,20 +27,20 @@ CONDITIONS = {
 }
 
 
-def inputs():
-    rng = np.random.default_rng(SEED)
+def inputs(seed=SEED, n=32):
+    rng = np.random.default_rng(seed)
     euler = np.column_stack(
         [
             np.clip(
-                rng.normal(0, np.radians(3), (32, 2)), -np.radians(8), np.radians(8)
+                rng.normal(0, np.radians(3), (n, 2)), -np.radians(8), np.radians(8)
             ),
-            np.zeros(32),
+            np.zeros(n),
         ]
     )
-    rates = np.clip(rng.normal(0, 0.1, (32, 3)), -0.3, 0.3)
-    velocity = np.clip(rng.normal(0, 0.15, (32, 3)), -0.4, 0.4)
-    height = rng.uniform(9.9, 10.1, 32)
-    seeds = rng.integers(0, 2**32, 32, dtype=np.uint64)
+    rates = np.clip(rng.normal(0, 0.1, (n, 3)), -0.3, 0.3)
+    velocity = np.clip(rng.normal(0, 0.15, (n, 3)), -0.4, 0.4)
+    height = rng.uniform(9.9, 10.1, n)
+    seeds = rng.integers(0, 2**32, n, dtype=np.uint64)
     return dict(
         euler=euler, body_rate=rates, velocity=velocity, height=height, noise_seed=seeds
     )

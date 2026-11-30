@@ -60,6 +60,7 @@ def build(
     rate_controller=None,
     extra_archetypes=(),
     sensor_noise=False,
+    yaw_lead=0.0,
 ):
     ticks = round(plan.end * plan.hz)
     references = jnp.asarray(trajectory(plan, np.arange(ticks) / plan.hz, abrupt))
@@ -67,11 +68,17 @@ def build(
     @el.map
     def target(clock: ex.Clock, pos: el.WorldPos) -> control.AngVelSetpoint:
         tick = jnp.minimum(jnp.rint(clock * plan.hz).astype(jnp.int32), ticks - 1)
-        heading, yaw_rate, _ = references[tick]
+        heading, yaw_rate, yaw_acceleration = references[tick]
         roll, pitch, yaw = util.quat_to_euler(pos.angular())
         error = jnp.arctan2(jnp.sin(heading - yaw), jnp.cos(heading - yaw))
         euler_rates = jnp.array(
-            [-2 * roll, -2 * pitch, jnp.clip(yaw_rate + 0.6 * error, -0.6, 0.6)]
+            [
+                -2 * roll,
+                -2 * pitch,
+                jnp.clip(
+                    yaw_rate + yaw_lead * yaw_acceleration + 0.6 * error, -0.6, 0.6
+                ),
+            ]
         )
         return util.euler_to_angular_rate(pos.angular(), euler_rates)
 
