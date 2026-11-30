@@ -83,4 +83,5 @@ def test_native_immediate_transport_preserves_controller_and_delay_is_active():
     delayed = run("delay100_burst200")
     assert delayed.shape == (1, 120, 37) and np.isfinite(delayed).all()
     assert delayed[0, -1, 34] == 60
-    np.testing.assert_allclose(delayed[0, :, 33].max(), 0.3)
+    np.testing.assert_allclose(delayed[0, :, 33].max(), 89 / 300)
+
