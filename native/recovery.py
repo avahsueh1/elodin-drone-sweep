@@ -5,14 +5,15 @@ import gc
 import hashlib
 import importlib.metadata
 import json
-from pathlib import Path
 import subprocess
+from pathlib import Path
+
 import experiment as ex
 import jax
 import jax.numpy as jnp
 import numpy as np
 import params
-from altitude import Altitude, controller, altitude_score
+from altitude import Altitude, altitude_score, controller
 from altitude_control import throttle_for_force
 from altitude_robustness import inputs
 from maneuver import build
@@ -80,6 +81,7 @@ def runner(
     diagnostics=False,
     corrected_torque=False,
     startup_braking=0.0,
+    rpm_transport=None,
 ):
     constants = motor_constants()
     regulator, _ = controller(
@@ -89,11 +91,15 @@ def runner(
     if adaptive:
         from adaptive_altitude import (
             StrengthObserver,
+        )
+        from adaptive_altitude import (
             controller as adaptive_controller,
         )
 
         assert startup_gain == 4.0
-        regulator = adaptive_controller(rpm_noise, startup_braking=startup_braking)
+        regulator = adaptive_controller(
+            rpm_noise, startup_braking=startup_braking, rpm_transport=rpm_transport
+        )
         extra.append(StrengthObserver())
     sim = build(
         plan,
@@ -125,6 +131,11 @@ def runner(
                     *(
                         [sim.get(s, "motor_strength_observer", "drone")]
                         if adaptive
+                        else []
+                    ),
+                    *(
+                        [sim.get(s, "rpm_transport", "drone")[31:].reshape(-1)]
+                        if rpm_transport is not None
                         else []
                     ),
                     *(

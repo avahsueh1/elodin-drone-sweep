@@ -1,21 +1,23 @@
 """Altitude control with an online effective motor-strength estimate."""
 
-from dataclasses import dataclass, field
 import typing as ty
-import experiment as ex
-import elodin as el
-import jax
-import jax.numpy as jnp
-import numpy as np
+from dataclasses import dataclass, field
+
 import config
 import control
+import elodin as el
+import experiment as ex
+import jax
+import jax.numpy as jnp
 import motors
+import numpy as np
 import params
-from altitude import Integral, Diagnostics, altitude_measurement_noise
+from altitude import Diagnostics, Integral, altitude_measurement_noise
 from altitude_control import feedback, throttle_for_force
 from rpm_feedback import measured_rpm
-from strength_observer import update
+from rpm_transport import transport
 from startup_control import braking
+from strength_observer import update
 
 Estimate = ty.Annotated[
     jax.Array,
@@ -25,14 +27,21 @@ Estimate = ty.Annotated[
 ]
 
 
+Telemetry = ty.Annotated[
+    jax.Array,
+    el.Component("rpm_transport", el.ComponentType(el.PrimitiveType.F64, (33, 4))),
+]
+
+
 @dataclass
 class StrengthObserver(el.Archetype):
+    rpm_transport: Telemetry = field(default_factory=lambda: jnp.zeros((33, 4)))
     motor_strength_observer: Estimate = field(
         default_factory=lambda: jnp.array([1.0, 0.0, 0.0, 0.0, 0.0])
     )
 
 
-def controller(rpm_noise="exact", startup_braking=0.0):
+def controller(rpm_noise="exact", startup_braking=0.0, rpm_transport=None):
     cfg = ex.configure()
     pwm, thrust, _, rpm = cfg.thrust_curve()
     k = float(np.linalg.lstsq(rpm[:, None] ** 2, thrust, rcond=None)[0][0])
@@ -48,12 +57,17 @@ def controller(rpm_noise="exact", startup_braking=0.0):
         seed: ex.TrialSeed,
         motor_rpm: motors.MotorRpm,
         observer: Estimate,
-    ) -> tuple[motors.MotorInput, Integral, Diagnostics, Estimate]:
+        telemetry: Telemetry,
+    ) -> tuple[motors.MotorInput, Integral, Diagnostics, Estimate, Telemetry]:
         noise = altitude_measurement_noise(seed, clock)
         height = pos.linear()[2] + noise[0]
         speed = vel.linear()[2] + noise[1]
         vertical = (pos.angular() @ jnp.array([0.0, 0.0, 1.0]))[2]
         observed_rpm = measured_rpm(motor_rpm, seed, clock, rpm_noise)
+        if rpm_transport is not None:
+            telemetry, observed_rpm = transport(
+                telemetry, observed_rpm, seed, clock, rpm_transport
+            )
         observer = update(
             observer, observed_rpm, speed, vertical, clock, k, mass, xp=jnp
         )
@@ -82,6 +96,7 @@ def controller(rpm_noise="exact", startup_braking=0.0):
             integral,
             jnp.array([throttle, force, integral]),
             observer,
+            telemetry,
         )
 
     return regulate
