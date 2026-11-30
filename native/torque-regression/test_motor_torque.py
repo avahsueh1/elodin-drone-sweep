@@ -2,6 +2,7 @@
 
 from pathlib import Path
 from types import SimpleNamespace
+
 import elodin as el
 import jax.numpy as jnp
 import motors
@@ -44,9 +45,7 @@ def test_motor_response_preserves_fitted_reaction_torque(monkeypatch, spinning):
     model = world.to_jax(sim.motor_thrust_response)
     state = model.step_fn(model.state)
     actual_rpm = np.asarray(model.get(state, "motor_rpm", "motors"))
-    expected_rpm = previous_rpm + dt / (dt + params.MOT_TIME_CONST) * (
-        target_rpm - previous_rpm
-    )
+    expected_rpm = previous_rpm + dt / (dt + params.MOT_TIME_CONST) * (target_rpm - previous_rpm)
     np.testing.assert_allclose(actual_rpm, expected_rpm, rtol=1e-6)
     k_thrust = np.linalg.lstsq(rpm_ref[:, None] ** 2, thrust_ref, rcond=None)[0][0]
     k_torque = np.linalg.lstsq(rpm_ref[:, None] ** 2, torque_ref, rcond=None)[0][0]
@@ -57,6 +56,4 @@ def test_motor_response_preserves_fitted_reaction_torque(monkeypatch, spinning):
     # encode both direction and controller normalization; only the sign applies
     # to physical rotor reaction torque. Motors 1/2 oppose motors 3/4.
     expected_torque = expected_rpm**2 * k_torque * np.array([-1.0, -1.0, 1.0, 1.0])
-    np.testing.assert_allclose(
-        model.get(state, "torque", "motors"), expected_torque, rtol=1e-6
-    )
+    np.testing.assert_allclose(model.get(state, "torque", "motors"), expected_torque, rtol=1e-6)
