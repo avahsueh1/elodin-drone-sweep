@@ -1,0 +1,40 @@
+{
+  "cutoff_hz": 20,
+  "sample_rate_hz": 300,
+  "impulse_samples": 2048,
+  "vendor_filter_sha256_lf": "a5f12ce6f579658b3504ea06ae77e0d6a79fe6564d63b5644d62a3607d48f0ee",
+  "jax_version": "0.10.0",
+  "rows": [
+    {
+      "frequency_hz": 0.0,
+      "original_reported": 1.0,
+      "measured_gain": 0.9999999999999993,
+      "corrected_reported": 1.0
+    },
+    {
+      "frequency_hz": 5.0,
+      "original_reported": 1.001141751227432,
+      "measured_gain": 0.9584424680968099,
+      "corrected_reported": 0.9584424680968104
+    },
+    {
+      "frequency_hz": 20.0,
+      "original_reported": 1.0184884995119352,
+      "measured_gain": 0.6457321997777674,
+      "corrected_reported": 0.6457321997777675
+    },
+    {
+      "frequency_hz": 100.0,
+      "original_reported": 1.6312396266457165,
+      "measured_gain": 0.1989683488217511,
+      "corrected_reported": 0.19896834882175107
+    },
+    {
+      "frequency_hz": 150.0,
+      "original_reported": 2.4416241548314015,
+      "measured_gain": 0.17317071954915386,
+      "corrected_reported": 0.17317071954915414
+    }
+  ],
+  "note": "Analysis helper defect; does not change LPF.apply or explain flight startup failures."
+}
