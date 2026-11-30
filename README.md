@@ -4,7 +4,16 @@ A reproducible rate-control study using the actual Elodin Python SDK, with paire
 
 This uses `World.to_jax` and Elodin's `six_dof` integrator. The native Monte Carlo CLI, Cranelift backend, and hardware have not been validated here.
 
-## Latest: altitude hold at 10 m
+## Latest: disturbed-start and sensor-noise evaluation
+
+A [388-flight evaluation](docs/altitude-robustness.md), with **32 tests passing**,
+keeps the controller frozen. Noise-only flights pass 64/64 per mixer. Disturbed
+starts pass 48/64 per mixer, with or without noise: some flights dip below the
+9.5 m lower bound. Worst height is 9.416 m. Every yaw task and final altitude
+settling window passes; no mixer pair changes pass/fail outcome. Startup recovery
+remains the weak point, and true attitude is still supplied to the controller.
+
+## Nominal altitude hold at 10 m
 
 The [altitude-hold milestone](docs/altitude-hold.md) passes the +/-90° turn and
 return with both mixers: **4/4 flights, 29 tests passed**. Height stays between

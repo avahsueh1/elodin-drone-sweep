@@ -1,0 +1,12 @@
+{
+  "workflow_run": "https://github.com/avahsueh1/elodin-drone-sweep/actions/runs/46314639594",
+  "execution_conclusion": "success",
+  "tests_passed": 32,
+  "flights": 388,
+  "paired_mixer_cases": 194,
+  "mission_passes": 324,
+  "mission_failures": 64,
+  "measurement_commit": "63ab42e",
+  "downloaded_audit": "passed",
+  "note": "Workflow success is execution validity; disturbed flights can fail mission criteria. Gains unchanged."
+}

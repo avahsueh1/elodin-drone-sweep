@@ -120,3 +120,19 @@ planned turns and both mixers with true-height/vertical-speed feedback targeting
 hashes and acceptance and regenerates the plot without needing the SDK.
 See [results and scope](../docs/altitude-hold.md). The earlier fixed-throttle
 maneuver remains reproducible through its original command and saved results.
+
+## Disturbed starts and sensor noise
+
+Run `python native/altitude_robustness.py --out results/altitude-robustness` on
+Linux with the locked SDK environment, or dispatch `altitude-robustness.yml`.
+The frozen controller is evaluated in four start/noise conditions, both turn
+signs, and both mixers. A valid run retains failed missions; only invalid data
+or audit failures fail execution. Unlike the nominal demonstration, this run
+must not assert that every disturbed flight succeeds.
+
+`python native/altitude_robustness_report.py results/altitude-robustness` audits
+and regenerates the summary without the SDK. `flights.csv` includes every trial;
+`paired.csv` compares matching mixer inputs. Full traces are retained for seed
+zero and each cell's lowest-height flight, explicitly labeled in metadata.
+Noise affects the gyro and altitude measurements; orientation remains true
+simulated attitude. See the [predeclared design](../docs/altitude-robustness-plan.md).
