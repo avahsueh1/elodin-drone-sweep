@@ -15,3 +15,9 @@ results/editor-maneuver/editor-check.png
 /assets/
 results/overshoot-probe/traces.npz
 results/overshoot-probe-corrected/traces.npz
+
+results/editor-rotors/db/
+results/editor-rotors/slow-db/
+results/editor-rotors/physics-db/
+results/editor-rotors/editor-db.tar.gz
+results/editor-rotors/*.log

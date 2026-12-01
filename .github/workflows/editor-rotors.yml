@@ -1,0 +1,42 @@
+name: Record RPM-driven rotors in the native editor
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      JAX_PLATFORMS: cpu
+      JAX_ENABLE_X64: 'true'
+      ELODIN_ASSETS: ${{ github.workspace }}/.tools/editor/assets
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.9'
+      - run: |
+          python -m pip install -r native/requirements-lock.txt
+          python -m pip install elodin==0.21.1
+          mkdir -p "$ELODIN_ASSETS"
+          curl -fL https://media.githubusercontent.com/media/elodin-sys/elodin/f2c307d02f982cd6cd6ec8b15bca7ff6b6694827/assets/edu-450-v2-drone.glb -o "$ELODIN_ASSETS/edu-450-v2-drone.glb"
+          python native/rotor_asset.py "$ELODIN_ASSETS/edu-450-v2-drone.glb" "$ELODIN_ASSETS/edu-450-rotors.glb"
+      - run: python -m pytest native/tests native/vendor/drone/test_util.py -q
+      - run: python native/editor_rotors.py
+      - name: Package sparse visual databases and asset
+        run: |
+          cp native/vendor/drone/LICENSE results/editor-rotors/db/assets/LICENSE-Elodin.txt
+          cp native/vendor/drone/LICENSE results/editor-rotors/slow-db/assets/LICENSE-Elodin.txt
+          tar --sparse --format=pax -czf results/editor-rotors/editor-db.tar.gz -C results/editor-rotors db slow-db
+          cp "$ELODIN_ASSETS/edu-450-rotors.json" results/editor-rotors/rig.json
+          du -sh results/editor-rotors/db results/editor-rotors/slow-db
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: editor-rotors
+          path: |
+            results/editor-rotors/editor-db.tar.gz
+            results/editor-rotors/physics.npz
+            results/editor-rotors/verification.json
+            results/editor-rotors/rig.json
