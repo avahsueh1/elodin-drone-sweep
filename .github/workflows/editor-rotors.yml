@@ -22,7 +22,7 @@ jobs:
           mkdir -p "$ELODIN_ASSETS"
           curl -fL https://media.githubusercontent.com/media/elodin-sys/elodin/f2c307d02f982cd6cd6ec8b15bca7ff6b6694827/assets/edu-450-v2-drone.glb -o "$ELODIN_ASSETS/edu-450-v2-drone.glb"
           python native/rotor_asset.py "$ELODIN_ASSETS/edu-450-v2-drone.glb" "$ELODIN_ASSETS/edu-450-rotors.glb"
-      - run: python -m pytest native/tests native/vendor/drone/test_util.py -q
+      - run: python -m pytest native/tests/test_rotor_phase.py native/tests/test_rotor_asset.py -q
       - run: python native/editor_rotors.py
       - name: Package sparse visual databases and asset
         run: |

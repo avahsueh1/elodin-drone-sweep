@@ -105,6 +105,10 @@ def physics(out):
         ]
     ]
     trace = np.column_stack([sample, velocity[:, -1], control, rpm])
+    times = np.arange(len(rpm)) / 300
+    np.savez_compressed(out / "physics.npz", time=times, rpm=rpm, pose=pose, trace=trace)
+    previous = np.load("results/editor-maneuver/trace.npz")["trace"]
+    print("LEGACY MAX DIFF BY COLUMN", np.max(np.abs(trace - previous), axis=0).tolist(), flush=True)
     np.testing.assert_allclose(
         trace,
         np.load("results/editor-maneuver/trace.npz")["trace"],
