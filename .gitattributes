@@ -8,3 +8,4 @@ results/torque-validation/** -text whitespace=cr-at-eol
 results/startup-recovery/** -text whitespace=cr-at-eol
 results/rpm-transport/** -text whitespace=cr-at-eol
 results/rpm-age/** -text whitespace=cr-at-eol
+results/editor-rotors/** -text whitespace=cr-at-eol

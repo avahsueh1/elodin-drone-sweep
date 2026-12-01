@@ -1,0 +1,48 @@
+{
+  "source_commit": "fe4082955c0435e626f4a3882559d6a763a3bff4",
+  "verified_runs": [
+    46585303879,
+    46585712533
+  ],
+  "clip": {
+    "sha256": "1a90814b5314c191fca4a4fd12d5cba193eda6c454a2c3b106b51314c266f7cd",
+    "bytes": 4786053,
+    "video": {
+      "ffmpeg_version": "9.0.2-essentials_build-www.gyan.dev built with gcc 16.2.0 (Rev3, Built by MSYS2 project)",
+      "codec": "h264",
+      "pix_fmt": "yuv420p(tv, unknown/bt709/iec61966-2-1, progressive)",
+      "fps": 60.0,
+      "source_size": [
+        1600,
+        900
+      ],
+      "size": [
+        1600,
+        900
+      ],
+      "rotate": 0,
+      "duration": 24.5
+    }
+  },
+  "segments": [
+    {
+      "source": "raw-normal.mp4",
+      "trim_seconds": [
+        2,
+        31
+      ],
+      "speed": 2
+    },
+    {
+      "source": "raw-slow.mp4",
+      "trim_seconds": [
+        4,
+        14
+      ],
+      "editor_speed": 0.01,
+      "postprocessing_speed": 1
+    }
+  ],
+  "capture": "Native Elodin editor window, FFmpeg gfxcapture, no mouse or keyboard automation",
+  "scope": "Nominal simulated flight, not the RPM outage campaign or hardware footage"
+}

@@ -1,0 +1,19 @@
+theme mode="dark" scheme="default"
+hsplit name="Rotor inspection" {
+    viewport name="Rotor inspection - 0.01x playback" pos="drone.display_pose + (0,0,0,0, 0.15,-0.25,1.05)" look_at="drone.display_pose" show_grid=#true active=#true share=0.75
+    vsplit share=0.25 {
+        graph "drone.demo_heading, drone.demo_target" name="Yaw: actual / planned (deg)"
+        graph "drone.demo_height" name="Altitude (m), target 10 m"
+        graph "drone.display_rpm" name="Actual simulated motor RPM"
+    }
+}
+object_3d "drone.display_pose" {
+    glb path="edu-450-rotors.glb"
+    animate joint="Rotor_1" rotation_vector="(0, drone.rotor_degrees[0], 0)"
+    animate joint="Rotor_2" rotation_vector="(0, drone.rotor_degrees[1], 0)"
+    animate joint="Rotor_3" rotation_vector="(0, drone.rotor_degrees[2], 0)"
+    animate joint="Rotor_4" rotation_vector="(0, drone.rotor_degrees[3], 0)"
+}
+vector_arrow "(1,0,0)" origin="drone.display_pose" scale=0.4 body_frame=#true {
+    color 0 188 212
+}

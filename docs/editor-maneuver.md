@@ -61,6 +61,9 @@ GDI capture method included an overlapping window; that take was discarded and
 is not in the clip or repository. Native `ELODIN_SCREENSHOT` captures were used
 to check the layout. No computer-use tools or mouse/keyboard automation were used.
 
+The newer [RPM-driven rotor demo](editor-rotors.md) adds spinning propellers
+and a 100x slow-motion inspection clip. This original clip remains unchanged.
+
 The official editor and model came from Elodin's release/assets. See the
 [installation guide](https://docs.elodin.systems/home/quickstart/) for platform
 requirements. Nothing was posted to Discord automatically.
