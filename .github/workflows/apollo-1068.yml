@@ -35,6 +35,9 @@ jobs:
           tar -xzf /tmp/cli.tar.gz -C /tmp
           export ELODIN_BIN=$(find /tmp -name elodin -type f -executable | head -1)
           echo "ELODIN_BIN=$ELODIN_BIN" >> "$GITHUB_ENV"
+          ldd "$ELODIN_BIN" | grep 'not found' || true
+          sudo apt-get update -qq
+          sudo apt-get install -qy ffmpeg libasound2t64 libxkbcommon-x11-0 libwayland-client0 libvulkan1
           "$ELODIN_BIN" --version
           python -m pip install -q uv elodin==0.23.0
           python -c 'import elodin'
