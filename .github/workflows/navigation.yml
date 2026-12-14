@@ -1,0 +1,37 @@
+name: Navigation comparison
+on:
+  push:
+    branches: [research/navigation]
+permissions:
+  contents: read
+jobs:
+  navigation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      JAX_ENABLE_X64: 'true'
+      JAX_PLATFORMS: cpu
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.9'
+      - run: python -m pip install -q -r native/requirements-lock.txt
+      - run: python navigation.py
+      - run: python navigation.py --elodin
+      - run: |
+          python - <<'PY'
+          import csv,numpy as np
+          a,b=[np.load('results/'+name+'/positions.npz')['xyz'] for name in ('navigation','navigation-elodin')]
+          print('Maximum position difference',np.max(np.linalg.norm(a-b,axis=2)))
+          assert a.shape==b.shape==(400,192,3)
+          rows=list(csv.DictReader(open('results/navigation-elodin/trials.csv')))
+          assert all(r['passed']=='True' for r in rows if 'free' not in r['case'])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: navigation
+          path: results/navigation*/
