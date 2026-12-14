@@ -1,6 +1,14 @@
 --- a/examples/apollo-lander/main.py
 +++ b/examples/apollo-lander/main.py
-@@ -48,12 +48,18 @@
+@@ -10,7 +10,6 @@
+ 
+ import elodin as el
+ import numpy as np
+-
+ from sim import (
+     DEFAULT_MAX_TICKS,
+     DPS_FTP_THROTTLE,
+@@ -48,12 +47,18 @@
  
  class SitlBridge:
      def __init__(self, throttle: float, attitude: list[float]) -> None:
@@ -22,7 +30,7 @@
          self.last_throttle = throttle
          self.last_attitude = list(attitude)
          self.last_rate_setpoint = 0.0
-@@ -84,6 +90,7 @@
+@@ -84,6 +89,7 @@
              float(state["ref_hspeed"]),
              float(state["ref_hdecel"]),
          )
@@ -30,11 +38,13 @@
          self.state_sock.sendto(payload, ("127.0.0.1", self.state_port))
          try:
              raw, _ = self.command_sock.recvfrom(48)
-@@ -92,13 +99,12 @@
+@@ -91,14 +97,13 @@
+             self.last_throttle = values[0]
              self.last_attitude = [values[1], values[2], values[3], values[4]]
              self.last_rate_setpoint = values[5]
-         except (TimeoutError, socket.timeout):
+-        except (TimeoutError, socket.timeout):
 -            pass
++        except TimeoutError:
 +            self.timeouts += 1
          return self.last_throttle, self.last_attitude, self.last_rate_setpoint
  
@@ -45,7 +55,7 @@
  altitude_error_sum = 0.0
  pitch_error_sum = 0.0
  error_samples = 0
-@@ -124,7 +130,8 @@
+@@ -124,7 +129,8 @@
  last_rate_setpoint = 0.0
  
  controller_dir = Path(__file__).parent / "controller"
@@ -55,7 +65,7 @@
      controller_binary = controller_dir / "target" / "release" / "apollo-lander-controller"
      if not controller_binary.exists():
          raise RuntimeError(
-@@ -146,6 +153,10 @@
+@@ -146,6 +152,10 @@
          ready_timeout="1s",
      )
  world.recipe(controller)
@@ -66,7 +76,7 @@
  
  
  def _normalize_quat(q: list[float]) -> list[float]:
-@@ -173,7 +184,7 @@
+@@ -173,7 +183,7 @@
  
  
  def post_step(tick: int, ctx: el.StepContext) -> None:
@@ -75,7 +85,7 @@
      global last_throttle, pitch_error_sum, result_emitted
  
      reads = ctx.component_batch_operation(
-@@ -236,7 +247,7 @@
+@@ -236,7 +246,7 @@
              "horizontal_gain": horizontal_gain,
          }
          if bridge is None:
@@ -84,7 +94,7 @@
          last_throttle, target_attitude, last_rate_setpoint = bridge.step(state)
          last_attitude = _slew_quat(last_attitude, target_attitude)
  
-@@ -265,6 +276,8 @@
+@@ -265,6 +275,8 @@
          )
          if os.environ.get("ELODIN_MONTE_CARLO_CONTEXT"):
              el.monte_carlo.result(
@@ -182,7 +192,7 @@
  
  
  def _percentile(values: list[float], q: float) -> float | None:
-@@ -52,10 +52,13 @@
+@@ -52,10 +52,11 @@
              }
          )
  
@@ -193,9 +203,7 @@
 +    # Include valid hard landings in the denominator, but exclude incomplete
 +    # guidance exchanges from both the landing rate and trajectory statistics.
 +    ok_runs = [
-+        run
-+        for run in runs
-+        if guidance_valid(run["result"]) and run["post"].get("valid", True)
++        run for run in runs if guidance_valid(run["result"]) and run["post"].get("valid", True)
 +    ]
      soft = [run for run in ok_runs if bool(run["post"].get("soft_landing", False))]
      touchdown_speeds = [
@@ -230,3 +238,75 @@
  
  ```sh
  scripts/test-apollo-monte-carlo.sh
+--- /dev/null
++++ b/examples/apollo-lander/hooks/test_guidance.py
+@@ -0,0 +1,69 @@
++"""Regression checks for the Apollo campaign hooks. Run with pytest."""
++
++import json
++from types import SimpleNamespace
++
++import ci_score
++import pytest
++import report
++import score
++from mc_metrics import soft_landing
++
++
++@pytest.mark.parametrize("attempts,misses", [(0, 0), (4, 1)])
++def test_incomplete_guidance_is_invalid(tmp_path, attempts, misses):
++    result = {
++        "guidance_exchanges": attempts,
++        "guidance_timeouts": misses,
++        "soft_landing": True,
++        "traj_rmse": 1.0,
++    }
++    (tmp_path / "result.json").write_text(json.dumps(result))
++    for hook in (score, ci_score):
++        verdict = hook.post_run(SimpleNamespace(run_dir=tmp_path))
++        assert not verdict["valid"]
++        assert not verdict["pass"]
++    # Calibration may run without a post-run verdict.
++    assert not soft_landing(
++        {},
++        {
++            **result,
++            "landed": True,
++            "touchdown_speed": 0.1,
++            "horizontal_speed": 0.1,
++            "fuel_remaining": 10,
++            "upright_dot": 1,
++        },
++    )
++
++
++def test_report_excludes_invalid_runs_but_keeps_hard_landings(tmp_path):
++    rows = ["run_id,result_json"]
++    for name, missed, soft, error in [
++        ("soft", 0, True, 3.0),
++        ("hard", 0, False, 4.0),
++        ("timeout", 1, True, 0.1),
++    ]:
++        folder = tmp_path / name
++        folder.mkdir()
++        result = {
++            "guidance_exchanges": 4,
++            "guidance_timeouts": missed,
++            "soft_landing": soft,
++            "traj_rmse": error,
++        }
++        (folder / "result.json").write_text(json.dumps(result))
++        post = score.post_run(SimpleNamespace(run_dir=folder))
++        (folder / "post_run_result.json").write_text(json.dumps(post))
++        rows.append(f"{name},{name}/result.json")
++    results = tmp_path / "results.csv"
++    results.write_text("\n".join(rows))
++    summary = report.post_campaign(SimpleNamespace(out_dir=tmp_path, results=results))
++    assert summary["completed"] == 2
++    assert summary["success_rate"] == 0.5
++    assert summary["best_run"] == "soft"
++
++
++def test_legacy_result_keeps_its_verdict(tmp_path):
++    (tmp_path / "result.json").write_text('{"soft_landing": true}')
++    assert score.post_run(SimpleNamespace(run_dir=tmp_path))["pass"]

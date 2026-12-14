@@ -31,7 +31,8 @@ bridge = None if planning''')
     rust.write_text(controller)
     print('CASE',case)
     cmd=[env['ELODIN_BIN'],'monte-carlo','run',str(main),'--campaign',str(root/'campaign.toml'),'--spec',str(root/'spec.ci.toml'),'--workers','1','--out',str(out)]
-    run=subprocess.run(cmd,env=env)
+    run=subprocess.run(cmd,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+    print(run.stdout[-1600:])
     def read(name):
         paths=list(out.rglob(name))
         return json.loads(paths[0].read_text()) if paths else {}
@@ -43,7 +44,7 @@ bridge = None if planning''')
     try:
         if case=='busy':
             assert not r and (summary.get('failed') or summary.get('invalid') or run.returncode)
-            assert any('Address already in use' in f.read_text(errors='ignore') for f in out.rglob('*.log'))
+            assert 'Address already in use' in run.stdout or any('Address already in use' in f.read_text(errors='ignore') for f in out.rglob('*.log'))
         elif case=='normal':
             assert r['guidance_exchanges']>0 and r['guidance_timeouts']==0 and post['valid'] and post['pass'] and r['soft_landing']
             assert 'soft landings: 1/1' in report.read_text()

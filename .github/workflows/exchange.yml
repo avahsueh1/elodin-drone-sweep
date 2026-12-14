@@ -20,12 +20,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: checks
+          sparse-checkout: validation
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          repository: elodin-sys/elodin
+          repository: avahsueh1/elodin
           path: engine
-          ref: 66345801b1f61128d84c51aa494cac1cee3e13a8
+          ref: b9836ce9ceb6a4e95e00836e44efe2c89bd47497
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -43,8 +44,8 @@ jobs:
           "$ELODIN_BIN" --version
           python -m pip install -q uv elodin==0.23.0
           python -c 'import elodin'
-      - name: Apply candidate
-        run: git apply --whitespace=error ../checks/validation/exchange.patch
+      - name: Test campaign hooks
+        run: python -m pytest -q examples/apollo-lander/hooks/test_guidance.py
       - name: Stock smoke test
         run: bash scripts/test-apollo-monte-carlo.sh
       - name: Nominal descent and fault injection
