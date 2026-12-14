@@ -1,0 +1,75 @@
+name: Apollo guidance cadence
+on:
+  push:
+    branches: [validation/apollo-1068]
+permissions:
+  contents: read
+jobs:
+  descent:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {label: before, rev: b6bbb652f8c3cad833c2c03c8f8d1851a62a28f0, stride: 15, first: 5}
+          - {label: after, rev: 33a1debb1945423ffe34c4f8649d1e1c999be8db, stride: 5, first: 0}
+    env:
+      JAX_PLATFORMS: cpu
+      JAX_ENABLE_X64: 'true'
+      RUSTUP_TOOLCHAIN: stable
+      UV_NO_PROJECT: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: avahsueh1/elodin
+          ref: ${{ matrix.rev }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.9'
+      - name: Install release and SDK
+        run: |
+          curl -fsSL --retry 3 https://github.com/elodin-sys/elodin/releases/download/v0.23.0/elodin-x86_64-unknown-linux-gnu.tar.gz -o /tmp/cli.tar.gz
+          echo 'c0b84c6cb1284e6a4aae77d914472b4d64222d70e116e87a48ab48cc9eb0b59a  /tmp/cli.tar.gz' | sha256sum -c -
+          tar -xzf /tmp/cli.tar.gz -C /tmp
+          export ELODIN_BIN=$(find /tmp -name elodin -type f -executable | head -1)
+          echo "ELODIN_BIN=$ELODIN_BIN" >> "$GITHUB_ENV"
+          "$ELODIN_BIN" --version
+          python -m pip install -q uv elodin==0.23.0
+          python -c 'import elodin'
+      - name: Stock smoke test
+        run: bash scripts/test-apollo-monte-carlo.sh
+      - name: Record actual exchange ticks and timeouts during nominal descent
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("examples/apollo-lander/main.py")
+          s = p.read_text().replace('self.state_sock.sendto(payload', 'self.ticks.append(int(state["tick"]))\n        self.state_sock.sendto(payload')
+          s = s.replace('self.state_port =', 'self.ticks = []\n        self.timeouts = 0\n        self.state_port =')
+          s = s.replace('except (TimeoutError, socket.timeout):\n            pass','except (TimeoutError, socket.timeout):\n            self.timeouts += 1')
+          s = s.replace('el.monte_carlo.result(','''el.monte_carlo.result(
+                          exchanges=len(bridge.ticks), timeouts=bridge.timeouts,
+                          cadence_ok=bridge.ticks == list(range(${{ matrix.first }}, tick + int(not landed), ${{ matrix.stride }})),
+                          last_tick=tick,''')
+          p.write_text(s)
+          PY
+          "$ELODIN_BIN" monte-carlo run examples/apollo-lander/main.py --campaign examples/apollo-lander/campaign.ci.toml --spec examples/apollo-lander/spec.ci.toml --workers 1 --out target/nominal
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          p, = Path("target/nominal").rglob("result.json")
+          r=json.loads(p.read_text())
+          print('DESCENT',r)
+          assert r['cadence_ok'] and r['timeouts']==0 and r['landed'] and r['soft_landing']
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apollo-${{ matrix.label }}
+          path: |
+            target/nominal/**/result.json
+            target/nominal/**/summary.json
+            target/nominal/**/*.log
+            target/apollo-mc-ci/**/*.log
+          retention-days: 7
