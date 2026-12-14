@@ -1,0 +1,232 @@
+--- a/examples/apollo-lander/main.py
++++ b/examples/apollo-lander/main.py
+@@ -48,12 +48,18 @@
+ 
+ class SitlBridge:
+     def __init__(self, throttle: float, attitude: list[float]) -> None:
++        self.exchanges = 0
++        self.timeouts = 0
+         self.state_port = el.monte_carlo.port("state", DEFAULT_STATE_PORT)
+         self.command_port = el.monte_carlo.port("command", DEFAULT_COMMAND_PORT)
+-        self.state_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+         self.command_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+-        self.command_sock.bind(("127.0.0.1", self.command_port))
+-        self.command_sock.settimeout(0.25)
++        try:
++            self.command_sock.bind(("127.0.0.1", self.command_port))
++            self.command_sock.settimeout(0.25)
++            self.state_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
++        except OSError:
++            self.command_sock.close()
++            raise
+         self.last_throttle = throttle
+         self.last_attitude = list(attitude)
+         self.last_rate_setpoint = 0.0
+@@ -84,6 +90,7 @@
+             float(state["ref_hspeed"]),
+             float(state["ref_hdecel"]),
+         )
++        self.exchanges += 1
+         self.state_sock.sendto(payload, ("127.0.0.1", self.state_port))
+         try:
+             raw, _ = self.command_sock.recvfrom(48)
+@@ -92,13 +99,12 @@
+             self.last_attitude = [values[1], values[2], values[3], values[4]]
+             self.last_rate_setpoint = values[5]
+         except (TimeoutError, socket.timeout):
+-            pass
++            self.timeouts += 1
+         return self.last_throttle, self.last_attitude, self.last_rate_setpoint
+ 
+ 
+ params = el.monte_carlo.params(PARAMS)
+ world, system = build(params)
+-bridge: SitlBridge | None = None
+ altitude_error_sum = 0.0
+ pitch_error_sum = 0.0
+ error_samples = 0
+@@ -124,7 +130,8 @@
+ last_rate_setpoint = 0.0
+ 
+ controller_dir = Path(__file__).parent / "controller"
+-if os.environ.get("ELODIN_MONTE_CARLO_PLANNING") == "1":
++planning = os.environ.get("ELODIN_MONTE_CARLO_PLANNING") == "1"
++if planning:
+     controller_binary = controller_dir / "target" / "release" / "apollo-lander-controller"
+     if not controller_binary.exists():
+         raise RuntimeError(
+@@ -146,6 +153,10 @@
+         ready_timeout="1s",
+     )
+ world.recipe(controller)
++
++# Bind before entering the callback loop so a port conflict fails at setup.
++# Planning only enumerates recipes and must not reserve a worker's UDP port.
++bridge = None if planning else SitlBridge(last_throttle, last_attitude)
+ 
+ 
+ def _normalize_quat(q: list[float]) -> list[float]:
+@@ -173,7 +184,7 @@
+ 
+ 
+ def post_step(tick: int, ctx: el.StepContext) -> None:
+-    global altitude_error_sum, bridge, error_samples, last_attitude, last_rate_setpoint
++    global altitude_error_sum, error_samples, last_attitude, last_rate_setpoint
+     global last_throttle, pitch_error_sum, result_emitted
+ 
+     reads = ctx.component_batch_operation(
+@@ -236,7 +247,7 @@
+             "horizontal_gain": horizontal_gain,
+         }
+         if bridge is None:
+-            bridge = SitlBridge(last_throttle, last_attitude)
++            raise RuntimeError("Cannot exchange guidance while planning")
+         last_throttle, target_attitude, last_rate_setpoint = bridge.step(state)
+         last_attitude = _slew_quat(last_attitude, target_attitude)
+ 
+@@ -265,6 +276,8 @@
+         )
+         if os.environ.get("ELODIN_MONTE_CARLO_CONTEXT"):
+             el.monte_carlo.result(
++                guidance_exchanges=bridge.exchanges if bridge else 0,
++                guidance_timeouts=bridge.timeouts if bridge else 0,
+                 touchdown_speed=touchdown_speed,
+                 horizontal_speed=touchdown_horizontal_speed,
+                 fuel_remaining=propellant,
+--- a/examples/apollo-lander/hooks/score.py
++++ b/examples/apollo-lander/hooks/score.py
+@@ -2,21 +2,22 @@
+ 
+ from pathlib import Path
+ 
+-from mc_metrics import read_json, soft_landing, to_float
++from mc_metrics import guidance_valid, read_json, soft_landing, to_float
+ 
+ 
+ def post_run(ctx):
+     result = read_json(Path(ctx.run_dir) / "result.json")
+ 
++    valid = guidance_valid(result)
+     landed = bool(result.get("landed", False))
+     # Honor the sim's own `soft_landing` flag when present, else recompute from
+     # the raw kinematics (mc_metrics checks the first arg before the second).
+-    passed = soft_landing(result, result)
++    passed = valid and soft_landing(result, result)
+ 
+     return {
+         "landed": landed,
+         "soft_landing": passed,
+-        "valid": bool(result),
++        "valid": valid,
+         "pass": passed,
+         "touchdown_speed_mps": to_float(result.get("touchdown_speed"), float("inf")),
+         "horizontal_speed_mps": to_float(result.get("horizontal_speed"), float("inf")),
+--- a/examples/apollo-lander/hooks/ci_score.py
++++ b/examples/apollo-lander/hooks/ci_score.py
+@@ -4,7 +4,7 @@
+ 
+ from pathlib import Path
+ 
+-from mc_metrics import read_json, traj_rmse
++from mc_metrics import guidance_valid, read_json, traj_rmse
+ 
+ 
+ def post_run(ctx):
+@@ -12,12 +12,13 @@
+     if not result_path.exists():
+         raise RuntimeError(f"CI smoke: missing {result_path}")
+     result = read_json(result_path)
++    valid = guidance_valid(result)
+     rmse = traj_rmse({}, result)
+     if rmse is None:
+         raise RuntimeError(f"CI smoke: {result_path} has no traj_rmse")
+     return {
+-        "valid": True,
+-        "pass": True,
++        "valid": valid,
++        "pass": valid,
+         "smoke": True,
+         "landed": bool(result.get("landed", False)),
+         "traj_rmse_m": rmse,
+--- a/examples/apollo-lander/hooks/mc_metrics.py
++++ b/examples/apollo-lander/hooks/mc_metrics.py
+@@ -41,6 +41,8 @@
+     otherwise recomputes it from the raw `result.json` kinematics so callers
+     work even before scoring has run.
+     """
++    if post.get("valid") is False or not guidance_valid(result):
++        return False
+     if "soft_landing" in post:
+         return bool(post["soft_landing"])
+     if post.get("pass") is not None:
+@@ -80,3 +82,11 @@
+     if passed is not None and passed != "":
+         return str(passed).strip().lower() in {"true", "1", "yes"}
+     return row.get("status", "") == "ok"
++
++
++def guidance_valid(result: dict) -> bool:
++    """Require a complete exchange history when the sim reports counters."""
++    if "guidance_exchanges" not in result and "guidance_timeouts" not in result:
++        # Preserve the scoring behavior of archived campaigns without counters.
++        return bool(result)
++    return result.get("guidance_exchanges", 0) > 0 and result.get("guidance_timeouts") == 0
+--- a/examples/apollo-lander/hooks/report.py
++++ b/examples/apollo-lander/hooks/report.py
+@@ -4,7 +4,7 @@
+ import math
+ from pathlib import Path
+ 
+-from mc_metrics import read_json, to_float
++from mc_metrics import guidance_valid, read_json, to_float
+ 
+ 
+ def _percentile(values: list[float], q: float) -> float | None:
+@@ -52,10 +52,13 @@
+             }
+         )
+ 
+-    # A run counts as completed when its sim wrote a result (score.py's `valid`),
+-    # whether or not it landed softly. Not `run_passed`: the runner's `passed`
+-    # column includes score.py's soft-landing verdict.
+-    ok_runs = [run for run in runs if run["result"]]
++    # Include valid hard landings in the denominator, but exclude incomplete
++    # guidance exchanges from both the landing rate and trajectory statistics.
++    ok_runs = [
++        run
++        for run in runs
++        if guidance_valid(run["result"]) and run["post"].get("valid", True)
++    ]
+     soft = [run for run in ok_runs if bool(run["post"].get("soft_landing", False))]
+     touchdown_speeds = [
+         value
+--- a/examples/apollo-lander/README.md
++++ b/examples/apollo-lander/README.md
+@@ -82,6 +82,15 @@
+ [`hooks/mc_metrics.py`](hooks/mc_metrics.py) (`soft_landing`, `traj_rmse`,
+ `run_passed`) so the soft-landing criteria live in exactly one place.
+ 
++## Guidance exchange validity
++
++The controller bridge binds its command port before simulation starts.
++Each run records `guidance_exchanges` (requests sent) and `guidance_timeouts`
++(replies missing after 250 ms). A timeout holds the previous command, but the
++scoring hooks mark the run invalid if any reply timed out or no request was
++sent. The report and calibration skip those runs. Archived results without
++either counter retain their original scoring behavior.
++
+ ## CI test
+ 
+ Buildkite runs a **fast infrastructure check** (target under 5 minutes) via the
+@@ -89,9 +98,9 @@
+ which calls `scripts/test-apollo-monte-carlo.sh`. It uses `campaign.ci.toml` and
+ `spec.ci.toml` (one fixed nominal sample), truncates the sim with
+ `ELODIN_APOLLO_MAX_TICKS=600` (~5 s at 120 Hz), and scores runs with
+-`hooks/ci_score.py` (artifact present, not soft landing). The campaign keeps the
++`hooks/ci_score.py` (result present and guidance valid, regardless of touchdown). The campaign keeps the
+ default exit code (0 even with partial failures); CI failure is enforced only by
+-`hooks/ci_gate.py`, which raises when `summary.json` reports any failed runs.
++`hooks/ci_gate.py`, which raises when `summary.json` reports any failed or invalid runs.
+ 
+ ```sh
+ scripts/test-apollo-monte-carlo.sh

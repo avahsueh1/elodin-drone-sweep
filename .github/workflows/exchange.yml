@@ -1,0 +1,63 @@
+name: Apollo exchange validity
+on:
+  push:
+    branches: [validation/apollo-1036]
+permissions:
+  contents: read
+jobs:
+  descent:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    env:
+      JAX_PLATFORMS: cpu
+      JAX_ENABLE_X64: 'true'
+      RUSTUP_TOOLCHAIN: stable
+      UV_NO_PROJECT: '1'
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: checks
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: elodin-sys/elodin
+          path: engine
+          ref: 66345801b1f61128d84c51aa494cac1cee3e13a8
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.9'
+      - name: Install release and SDK
+        run: |
+          curl -fsSL --retry 3 https://github.com/elodin-sys/elodin/releases/download/v0.23.0/elodin-x86_64-unknown-linux-gnu.tar.gz -o /tmp/cli.tar.gz
+          echo 'c0b84c6cb1284e6a4aae77d914472b4d64222d70e116e87a48ab48cc9eb0b59a  /tmp/cli.tar.gz' | sha256sum -c -
+          tar -xzf /tmp/cli.tar.gz -C /tmp
+          export ELODIN_BIN=$(find /tmp -name elodin -type f -executable | head -1)
+          echo "ELODIN_BIN=$ELODIN_BIN" >> "$GITHUB_ENV"
+          ldd "$ELODIN_BIN" | grep 'not found' || true
+          sudo apt-get update -qq
+          sudo apt-get install -qy ffmpeg libasound2t64 libxkbcommon-x11-0 libwayland-client0 libvulkan1
+          "$ELODIN_BIN" --version
+          python -m pip install -q uv elodin==0.23.0
+          python -c 'import elodin'
+      - name: Apply candidate
+        run: git apply --whitespace=error ../checks/validation/exchange.patch
+      - name: Stock smoke test
+        run: bash scripts/test-apollo-monte-carlo.sh
+      - name: Nominal descent and fault injection
+        run: python -u ../checks/validation/inject.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exchange-results
+          retention-days: 7
+          path: |
+            engine/target/check-*/**/result.json
+            engine/target/check-*/**/post_run_result.json
+            engine/target/check-*/**/summary.json
+            engine/target/check-*/**/*.log
+            engine/target/check-*/**/apollo_lander_report.txt
+            engine/target/apollo-mc-ci/**/*.log
