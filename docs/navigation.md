@@ -52,3 +52,28 @@ requires the corresponding controller revision and a supported SDK host.
 [Trial scores](../results/navigation/trials.csv) and
 [positions](../results/navigation/positions.npz) use scenario-major trial order.
 The xyz array has axes time, flight, coordinate and starts at 0.1 s.
+
+## Elodin comparison and replay
+
+[Linux comparison run](https://github.com/avahsueh1/elodin-drone-sweep/actions/runs/49226415682)
+used Python 3.13.9, the native lockfile (Elodin 0.21.0) and CPU JAX with 64-bit
+precision. Elodin six_dof advanced the rigid body at 100 Hz. Both backends
+shared the NumPy controller, force model, estimated horizontal position and
+disturbances. The largest sampled position difference was 5.03e-14 m.
+This checks the integration interface under matched inputs. It does not
+independently validate the controller, sensors or force model.
+
+All four controlled groups passed 32/32. The uncontrolled groups passed
+1/32 in calm air and 0/32 in wind. Trials are paired across groups.
+
+From this checkout on a supported Linux host with the native dependencies,
+run the following commands with JAX_ENABLE_X64=true and JAX_PLATFORMS=cpu.
+
+    python navigation.py --elodin
+    python dashboard.py
+
+Open results/navigation-elodin/index.html locally. The viewer embeds all
+192 tracks. Keep the CSV and NPZ next to it for the raw data links.
+Trial numbers are zero-based. Playback positions are rounded to 0.1 mm
+after scoring. The viewer supports scrubbing, speed control, and comparing
+the same trial across all six scenarios.

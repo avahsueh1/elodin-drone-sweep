@@ -30,6 +30,7 @@ jobs:
           rows=list(csv.DictReader(open('results/navigation-elodin/trials.csv')))
           assert all(r['passed']=='True' for r in rows if 'free' not in r['case'])
           PY
+      - run: python dashboard.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

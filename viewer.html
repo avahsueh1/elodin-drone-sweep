@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flight lab · Elodin</title>
+<style>
+*{box-sizing:border-box}body{background:#f2f4f0;color:#142f36;margin:0;font:15px system-ui}main{max-width:1130px;margin:auto;padding:32px 22px}header,.bar,.controls,.stats{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header,.bar{justify-content:space-between}header{border-bottom:1px solid #bbc9c7;padding-bottom:20px}small,aside,footer{color:#496369}small{font:600 12px monospace;letter-spacing:1.2px}h1{font-size:32px;letter-spacing:-1px;margin:5px 0}h2{font-size:18px;margin:0}section,article{background:white;border-radius:15px;padding:21px;border:1px solid #dae1df}.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin:20px 0}canvas{width:100%;display:block;aspect-ratio:1.46;margin:14px 0;background:#112f38;border-radius:10px}button,select{font:inherit;cursor:pointer;padding:8px 12px;border:1px solid #ced9d6;border-radius:8px;background:white;color:inherit}button{background:#126957;color:white;border:none}button:focus-visible,select:focus-visible{outline:3px solid orange}input{flex:1;width:100px;accent-color:#126957}.stats{justify-content:space-between;padding-top:16px}.stats b{display:block;font-size:21px;font-weight:600}output,b{font-variant-numeric:tabular-nums}table{width:100%;border-collapse:collapse;margin:15px 0;font-size:14px}td,th{padding:12px 4px;border-bottom:1px solid #dde6e3;text-align:right}td:first-child,th:first-child{text-align:left}td button{padding:0;background:none;color:#165c52;text-align:left}tr.active{background:#eaf6f0}aside,footer{font-size:13px;line-height:1.55}#badge{background:#e6f4ed;padding:6px 10px;border-radius:7px}a{color:#17645a}#dots{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:10px 0}#dots button{padding:5px 0;font:13px monospace}#dots .miss{background:#914a2b}#dots .chosen{outline:2px solid #172a2f;outline-offset:1px}@media(max-width:820px){.grid{grid-template-columns:1fr}main{padding:14px}section,article{padding:13px}}
+</style>
+<main><header><div><small>ELODIN / SIX-DOF SIMULATION</small><h1>Horizontal flight lab</h1><aside id="meta"></aside></div><div class="controls"><select id="scenario" aria-label="Scenario"></select><select id="trial" aria-label="Trial"></select></div></header>
+<div class="grid"><section><div class="bar"><h2>Ground track</h2><span id="badge"></span></div>
+<canvas id="map" width="1168" height="800" aria-label="Overhead simulated path in meters"></canvas>
+<div class="controls"><button id="play">Play</button><input type="range" min="0" max="399" value="399" id="seek" aria-label="Playback time"><output id="time"></output><select id="speed" aria-label="Playback speed"><option value="1">1×</option><option selected value="2">2×</option><option value="5">5×</option></select></div>
+<div class="stats" id="stats"></div><aside style="margin-top:14px">The pale line shows the full track. Teal shows elapsed flight. Gold circles mark targets. Each view fits its own track.</aside></section>
+<article><h2>Scenario results</h2><table><thead><tr><th>Scenario</th><th>Passed</th><th>Median radius</th></tr></thead><tbody id="rows"></tbody></table>
+<h2>Paired trials</h2><div id="dots"></div><aside>Green indicates a pass. Rust indicates a miss. Select the same number across scenarios to compare matched initial conditions.</aside></article></div>
+<footer><b>Scoring</b> &nbsp; Each flight must stay within 0.5 m of 10 m altitude and within 0.75 m of the origin for the final 5 seconds. The square route also requires four confirmed arrivals. The table reports the median of each flight’s largest radius over those 5 seconds. Controls without horizontal feedback use the same scoring rule.<br>
+<b>Scope</b> &nbsp; Elodin integrates rigid-body motion at 100 Hz. Playback samples at 10 Hz. Attitude and altitude are exact, GPS noise is synthetic and motor strength is fixed. <a href="trials.csv">Trial scores</a> · <a href="positions.npz">Trajectories</a></footer></main>
+<script>
+const data=/*DATA*/null, $=id=>document.getElementById(id), names=['No hold','Hold','Wind without hold','Wind + hold','Wind + GPS','Square route + GPS'], N=data.n;
+const sc=$('scenario'),tr=$('trial'),seek=$('seek'),ctx=$('map').getContext('2d'),play=$('play');
+$('meta').textContent=data.tracks.length+' flights · '+N+' paired trials · Seed '+data.seed;
+names.forEach((v,i)=>sc.add(new Option(v,i)));sc.value=5;
+for(let i=0;i<N;i++)tr.add(new Option('Trial '+i,i));
+let current,track,targets,x,y,unit,frame=0,last=0;
+function stop(){cancelAnimationFrame(frame);frame=0;play.textContent='Play'}
+function choose(){
+ stop();const k=+sc.value;current=k*N+(+tr.value);track=data.tracks[current];seek.value=399;
+ targets=k===5?[[3,0],[3,3],[0,3],[0,0]]:[[0,0]];
+ const points=track.concat(targets),xx=points.map(p=>p[0]),yy=points.map(p=>p[1]);
+ const cx=(Math.max(...xx)+Math.min(...xx))/2,cy=(Math.max(...yy)+Math.min(...yy))/2;
+ unit=Math.min(1010/Math.max(1,Math.max(...xx)-Math.min(...xx)),650/Math.max(1,Math.max(...yy)-Math.min(...yy)));
+ x=v=>584+(v-cx)*unit;y=v=>400-(v-cy)*unit;
+ $('rows').innerHTML='';names.forEach((name,i)=>{
+ const g=data.scores.slice(i*N,(i+1)*N),r=g.map(a=>a[1]).sort((a,b)=>a-b);
+ const row=$('rows').insertRow();row.className=k===i?'active':'';
+ row.innerHTML='<td><button>'+name+'</button></td><td>'+g.reduce((a,b)=>a+b[0],0)+'/'+N+'</td><td>'+((r[Math.floor(N/2)]+r[Math.floor((N-1)/2)])/2).toFixed(3)+' m</td>';
+ row.querySelector('button').onclick=()=>{sc.value=i;choose()}});
+ $('dots').innerHTML='';for(let i=0;i<N;i++){let b=document.createElement('button');b.textContent=i;b.className=(data.scores[k*N+i][0]?'':'miss ')+(i===+tr.value?'chosen':'');b.onclick=()=>{tr.value=i;choose()};$('dots').append(b)}
+ let s=data.scores[current];$('badge').textContent=(s[0]?'Pass':'Miss')+(k===5?' · '+s[3]+'/4 arrivals':'');$('badge').style.background=s[0]?'#e6f4ed':'#fce6d7';draw()
+}
+function draw(){
+ const t=+seek.value,p=track[t],s=data.scores[current],c=ctx;c.clearRect(0,0,1168,800);
+ const step=[.1,.2,.5,1,2,5,10,20,50,100].find(v=>v*unit>=100)||100;
+ c.strokeStyle='#28505a';c.lineWidth=2;c.beginPath();
+ for(let i=-100;i<=100;i++){let u=x(i*step),v=y(i*step);c.moveTo(u,0);c.lineTo(u,800);c.moveTo(0,v);c.lineTo(1168,v)}c.stroke();
+ c.fillStyle='#cde1e3';c.font='25px monospace';c.fillText('X →   Y ↑      Grid '+step+' m',28,42);
+ function line(end,color,width){c.beginPath();for(let i=0;i<=end;i++)c.lineTo(x(track[i][0]),y(track[i][1]));c.strokeStyle=color;c.lineWidth=width;c.stroke()}
+ line(399,'#91acb7',5);line(t,'#56e0c2',7);
+ targets.forEach(([a,b],i)=>{c.beginPath();c.arc(x(a),y(b),21,0,7);c.strokeStyle='#ffc870';c.lineWidth=4;c.stroke();c.fillStyle='#ffc870';c.fillText(targets.length===1?'O':i+1,x(a)+25,y(b)-15)});
+ c.beginPath();c.arc(x(p[0]),y(p[1]),12,0,7);c.fillStyle='white';c.fill();
+ $('time').textContent=((t+1)/10).toFixed(1)+' s';
+ $('stats').innerHTML=[['Altitude',p[2]],['Radius',Math.hypot(p[0],p[1])],['Final 5 s max',s[1]]].map(([a,b])=>'<div>'+a+'<b>'+b.toFixed(3)+' m</b></div>').join('')
+}
+function advance(now){let delta=100/(+$('speed').value),n=Math.floor((now-last)/delta);if(n>0){seek.value=Math.min(399,+seek.value+n);last+=n*delta;draw()}if(+seek.value===399)stop();else frame=requestAnimationFrame(advance)}
+play.onclick=()=>{if(frame)return stop();if(+seek.value===399)seek.value=0;draw();last=performance.now();play.textContent='Pause';frame=requestAnimationFrame(advance)};
+sc.onchange=tr.onchange=choose;seek.oninput=()=>{stop();draw()};choose();
+</script></html>
+
