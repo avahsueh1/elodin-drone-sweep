@@ -70,4 +70,4 @@ index be56430..439cf10 100644
 +    pre_step=pre_step,
      post_step=post_step,
      interactive=_interactive(),
-     start_timestamp=START_TIMESTAMP_US,\n
+     start_timestamp=START_TIMESTAMP_US,
