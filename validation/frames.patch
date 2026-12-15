@@ -1,0 +1,81 @@
+diff --git a/examples/apollo-lander/main.py b/examples/apollo-lander/main.py
+index be56430..a738cac 100644
+--- a/examples/apollo-lander/main.py
++++ b/examples/apollo-lander/main.py
+@@ -99,6 +99,7 @@ class SitlBridge:
+ params = el.monte_carlo.params(PARAMS)
+ world, system = build(params)
+ bridge: SitlBridge | None = None
++pending_guidance: tuple[int, dict[str, float | list[float]]] | None = None
+ altitude_error_sum = 0.0
+ pitch_error_sum = 0.0
+ error_samples = 0
+@@ -172,9 +173,31 @@ def _slew_quat(current: list[float], target: list[float], max_deg: float = 3.0)
+     return _normalize_quat(blended)
+ 
+ 
++def pre_step(tick: int, ctx: el.StepContext) -> None:
++    global bridge, last_attitude, last_rate_setpoint, last_throttle, pending_guidance
++
++    if pending_guidance is None:
++        return
++    measured_at, state = pending_guidance
++    pending_guidance = None
++    if bridge is None:
++        bridge = SitlBridge(last_throttle, last_attitude)
++    last_throttle, target_attitude, last_rate_setpoint = bridge.step(state)
++    last_attitude = _slew_quat(last_attitude, target_attitude)
++
++    # Apply before physics advances. Tag both commands with the input frame,
++    # since this callback's default timestamp belongs to the following tick.
++    commands = {
++        "lander.throttle_cmd": np.array([last_throttle], dtype=np.float64),
++        "lander.attitude_setpoint": np.array(last_attitude, dtype=np.float64),
++    }
++    ctx.component_batch_operation(
++        writes=commands, write_timestamps={name: measured_at for name in commands}
++    )
++
++
+ def post_step(tick: int, ctx: el.StepContext) -> None:
+-    global altitude_error_sum, bridge, error_samples, last_attitude, last_rate_setpoint
+-    global last_throttle, pitch_error_sum, result_emitted
++    global altitude_error_sum, error_samples, pending_guidance, pitch_error_sum, result_emitted
+ 
+     reads = ctx.component_batch_operation(
+         reads=[
+@@ -211,7 +234,7 @@ def post_step(tick: int, ctx: el.StepContext) -> None:
+     error_samples += 1
+ 
+     if tick % guidance_period_ticks == 0 and not landed:
+-        state = {
++        pending_guidance = ctx.timestamp, {
+             "tick": float(tick),
+             "time_s": t_s,
+             "altitude": altitude,
+@@ -235,17 +258,6 @@ def post_step(tick: int, ctx: el.StepContext) -> None:
+             "vertical_gain": vertical_gain,
+             "horizontal_gain": horizontal_gain,
+         }
+-        if bridge is None:
+-            bridge = SitlBridge(last_throttle, last_attitude)
+-        last_throttle, target_attitude, last_rate_setpoint = bridge.step(state)
+-        last_attitude = _slew_quat(last_attitude, target_attitude)
+-
+-    ctx.component_batch_operation(
+-        writes={
+-            "lander.throttle_cmd": np.array([last_throttle], dtype=np.float64),
+-            "lander.attitude_setpoint": np.array(last_attitude, dtype=np.float64),
+-        }
+-    )
+ 
+     if not result_emitted and (landed or tick >= max_ticks - 1):
+         if not landed:
+@@ -286,6 +298,7 @@ world.run(
+     default_playback_speed=30.0,
+     max_ticks=max_ticks,
+     db_path=params.db_path or os.environ.get("ELODIN_DB_PATH"),
++    pre_step=pre_step,
+     post_step=post_step,
+     interactive=_interactive(),
+     start_timestamp=START_TIMESTAMP_US,\n

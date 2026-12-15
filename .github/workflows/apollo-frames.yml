@@ -1,0 +1,86 @@
+name: Apollo frame timing
+on:
+  push:
+    branches: [validation/apollo-1072]
+permissions:
+  contents: read
+jobs:
+  descent:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    env:
+      JAX_PLATFORMS: cpu
+      JAX_ENABLE_X64: 'true'
+      RUSTUP_TOOLCHAIN: stable
+      UV_NO_PROJECT: '1'
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: checks
+          sparse-checkout: validation
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: avahsueh1/elodin
+          path: engine
+          ref: 33a1debb1945423ffe34c4f8649d1e1c999be8db
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.9'
+      - name: Install release and SDK
+        run: |
+          curl -fsSL --retry 3 https://github.com/elodin-sys/elodin/releases/download/v0.23.0/elodin-x86_64-unknown-linux-gnu.tar.gz -o /tmp/cli.tar.gz
+          echo 'c0b84c6cb1284e6a4aae77d914472b4d64222d70e116e87a48ab48cc9eb0b59a  /tmp/cli.tar.gz' | sha256sum -c -
+          tar -xzf /tmp/cli.tar.gz -C /tmp
+          export ELODIN_BIN=$(find /tmp -name elodin -type f -executable | head -1)
+          echo "ELODIN_BIN=$ELODIN_BIN" >> "$GITHUB_ENV"
+          ldd "$ELODIN_BIN" | grep 'not found' || true
+          sudo apt-get update -qq
+          sudo apt-get install -qy ffmpeg libasound2t64 libxkbcommon-x11-0 libwayland-client0 libvulkan1
+          "$ELODIN_BIN" --version
+          python -m pip install -q uv elodin==0.23.0
+          python -c 'import elodin'
+      - name: Compare DB timestamps and next-tick physics
+        run: |
+          cp examples/apollo-lander/main.py /tmp/base.py
+          for mode in baseline pre_step; do
+            cp /tmp/base.py examples/apollo-lander/main.py
+            if [ "$mode" = pre_step ]; then git apply ../checks/validation/frames.patch; fi
+            python - <<'PY'
+          from pathlib import Path
+          p=Path("examples/apollo-lander/main.py")
+          s=p.read_text()
+          s=s.replace("world.run(\n",Path("../checks/validation/probe.py").read_text()+"\nworld.run(\n")
+          s=s.replace("el.monte_carlo.result(\n","el.monte_carlo.result(\n                **stats,\n")
+          p.write_text(s)
+          PY
+            APOLLO_MC_CI_OUT="$PWD/target/$mode" ELODIN_APOLLO_MAX_TICKS=600 bash scripts/test-apollo-monte-carlo.sh
+            python - "$mode" <<'PY'
+          import sys,json
+          from pathlib import Path
+          path,=Path('target',sys.argv[1]).rglob('result.json')
+          print('RESULT',sys.argv[1],json.loads(path.read_text()))
+          PY
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          def read(name):
+              p,=Path('target',name).rglob('result.json')
+              return json.loads(p.read_text())
+          a,b=read('baseline'),read('pre_step')
+          assert b['calls']==b['verified']==120 and b['bad']==0 and b['changed']>0
+          for key in ('traj_rmse','pitch_rmse','horizontal_speed','touchdown_speed','fuel_remaining'):
+              assert abs(a[key]-b[key])<1e-8, key
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: timing
+          path: |
+            engine/target/*/**/result.json
+            engine/target/*/**/*.log
