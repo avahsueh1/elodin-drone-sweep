@@ -1,5 +1,5 @@
 diff --git a/examples/apollo-lander/main.py b/examples/apollo-lander/main.py
-index be56430..a738cac 100644
+index be56430..439cf10 100644
 --- a/examples/apollo-lander/main.py
 +++ b/examples/apollo-lander/main.py
 @@ -99,6 +99,7 @@ class SitlBridge:
@@ -44,16 +44,7 @@ index be56430..a738cac 100644
  
      reads = ctx.component_batch_operation(
          reads=[
-@@ -211,7 +234,7 @@ def post_step(tick: int, ctx: el.StepContext) -> None:
-     error_samples += 1
- 
-     if tick % guidance_period_ticks == 0 and not landed:
--        state = {
-+        pending_guidance = ctx.timestamp, {
-             "tick": float(tick),
-             "time_s": t_s,
-             "altitude": altitude,
-@@ -235,17 +258,6 @@ def post_step(tick: int, ctx: el.StepContext) -> None:
+@@ -235,17 +258,7 @@ def post_step(tick: int, ctx: el.StepContext) -> None:
              "vertical_gain": vertical_gain,
              "horizontal_gain": horizontal_gain,
          }
@@ -68,10 +59,11 @@ index be56430..a738cac 100644
 -            "lander.attitude_setpoint": np.array(last_attitude, dtype=np.float64),
 -        }
 -    )
++        pending_guidance = ctx.timestamp, state
  
      if not result_emitted and (landed or tick >= max_ticks - 1):
          if not landed:
-@@ -286,6 +298,7 @@ world.run(
+@@ -286,6 +299,7 @@ world.run(
      default_playback_speed=30.0,
      max_ticks=max_ticks,
      db_path=params.db_path or os.environ.get("ELODIN_DB_PATH"),

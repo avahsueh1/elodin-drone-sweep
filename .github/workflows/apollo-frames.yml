@@ -26,6 +26,10 @@ jobs:
         with:
           repository: avahsueh1/elodin
           path: engine
+          sparse-checkout: |
+            examples/apollo-lander
+            scripts
+            assets
           ref: 33a1debb1945423ffe34c4f8649d1e1c999be8db
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -47,7 +51,7 @@ jobs:
       - name: Compare DB timestamps and next-tick physics
         run: |
           cp examples/apollo-lander/main.py /tmp/base.py
-          for mode in baseline pre_step; do
+          for mode in pre_step baseline; do
             cp /tmp/base.py examples/apollo-lander/main.py
             if [ "$mode" = pre_step ]; then git apply ../checks/validation/frames.patch; fi
             python - <<'PY'
