@@ -1,7 +1,7 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hover without GPS · Ava Hsueh</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hover without GPS · avahsueh1</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#132f34;font:16px/1.55 system-ui}main{max-width:1150px;margin:auto;padding:25px 4% 70px}header,.line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header,small,b,button,output{font:600 13px/1.5 ui-monospace,Consolas,monospace}header{border-bottom:1px solid #aec1bb;padding:0 0 16px;letter-spacing:1px}a{color:#086759;text-underline-offset:4px}h1,h2{letter-spacing:-.045em;line-height:1.08}h1{font-size:clamp(38px,6vw,74px);margin:40px 0 20px}h2{font-size:32px;margin:0 0 18px}p{max-width:72ch}#intro{font-size:20px;margin-bottom:30px}.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:22px}.panel{background:#102d34;color:white;padding:20px;border-radius:15px;min-width:0}.panel small{color:#74e6c2}button,input{cursor:pointer;accent-color:#158373}button,input[type=number]{border:1px solid #a6bbb5;border-radius:6px;padding:6px 10px;background:white;color:#13343a}input[type=number]{width:68px;font-size:16px}.panel button{background:#92f3cf;border:0}canvas,video{width:100%;display:block}canvas{height:300px}video{border-radius:10px;background:#102d34}#seek{flex:1;min-width:70px}#telemetry{min-height:45px;margin:10px 0 0;display:block}#list button,.head{display:grid;width:100%;grid-template-columns:1.9fr 1fr 1fr .65fr;text-align:right;align-items:center;gap:4px;padding:8px 6px;border:0;border-radius:4px;background:none;border-bottom:1px solid #d4dcd4}.head{font-size:11px}#list button:hover{background:#e1eee7}#list button[aria-pressed=true]{background:#b9f1d7}#list span:first-child,.head span:first-child{text-align:left}i{font-style:normal;background:linear-gradient(90deg,#94d2c1 var(--w),transparent 0);padding:2px}section{margin-top:42px;padding-top:30px;border-top:1px solid #aec1bb}.pair{display:grid;grid-template-columns:1fr 1fr;gap:25px}article{min-width:0}#caption{min-height:48px}#chart{height:180px}li{margin:6px 0}footer{margin-top:30px} @media(max-width:815px){.grid,.pair{grid-template-columns:1fr}main{padding:18px 4%}.panel{padding:14px}canvas{height:250px}#list button{font-size:12px}}
-</style><main><header><span>AVA HSUEH / FLIGHT DYNAMICS</span><a href="https://github.com/avahsueh1/elodin-drone-sweep/tree/research/drone-resilience">SOURCE ↗</a></header>
+</style><main><header><span>@avahsueh1 / FLIGHT DYNAMICS</span><a href="https://github.com/avahsueh1/elodin-drone-sweep/tree/research/drone-resilience">SOURCE ↗</a></header>
 <h1>Eight seconds without GPS</h1>
 <p id="intro"></p>
 <div class="grid"><article class="panel"><div class="line"><small id="name"></small><label>Trial <input type="number" min="0" id="trial"></label></div>
@@ -33,7 +33,7 @@
 <p>Two further submissions address <a href="https://github.com/elodin-sys/elodin/pull/1179">roundoff near vertical pitch</a> and <a href="https://github.com/elodin-sys/elodin/pull/1180">tiny rotations</a>.</p></section></main><script>
 const data=__DATA__,bytes=Uint8Array.from(atob('__TRACKS__'),c=>c.charCodeAt(0)),tracks=new Int16Array(bytes.buffer)
 const $=id=>document.getElementById(id), n=data.meta.count,g=data.groups, labels=['Calm','Wind','Double wind','4s · coast','4s · inertial','8s · coast','8s · inertial','Rotor at 80%','Rotor at 50%','Rotor off']
-let scenario=6,trial=data.trial,frame=159,timer
+let scenario=6,trial=data.trial,frame=158,timer,first=true
 const pct=i=>(100*g[i][0]/n).toFixed(1)+'%'
 $('trial').max=n-1
 $('trial').value=trial
@@ -47,7 +47,7 @@ labels.forEach((label,i)=>{
  b.onclick=()=>select(i)
  $('list').appendChild(b)
 })
-for(const [id,title] of Object.entries({1013:'Clarified PyPI installation instructions',1014:'Corrected the yaw sign in the motor mixer',1017:'Corrected the filter sampling frequency',1018:'Added frequency-response checks for the filter',1019:'Corrected motor reaction torque scaling',1027:'Fixed rotor animation',1048:'Separated random sensor bias and noise'}))
+for(const [id,title] of Object.entries({1013:'Added a PyPI description and project links',1014:'Used the yaw contribution sign to select motor headroom',1017:'Corrected the filter sampling frequency',1018:'Matched the filter response to its update equation',1019:'Corrected motor reaction torque scaling',1027:'Animated the EDU-450 propellers from simulated RPM',1048:'Separated random sensor bias and noise'}))
  $('prs').innerHTML+='<li><a href="https://github.com/elodin-sys/elodin/pull/'+id+'">#'+id+'</a> · '+title+'</li>'
 function setup(id){
  const el=$(id),w=el.clientWidth,h=el.clientHeight
@@ -93,8 +93,8 @@ function draw(){
  $('time').textContent=Math.min(end,(frame+1)/10).toFixed(2)+' s'
  $('seek').value=frame
  let duration=Object.values(data.meta.cases)[s][1]
- $('gps').textContent=frame>=80&&frame<80+duration*10?'GPS OUT':'GPS ON'
- $('telemetry').textContent='Height '+z.toFixed(2)+' m · Radius '+Math.hypot(x,y).toFixed(2)+' m · Peak tilt '+tilt+'° · '+(ok?'PASS':end<24?'STOP at '+end+' s':'MISS')
+ $('gps').textContent=frame+1>=80&&frame+1<80+duration*10?'GPS OUT':'GPS ON'
+ $('telemetry').textContent='Height '+z.toFixed(2)+' m · Radius '+Math.hypot(x,y).toFixed(2)+' m · Peak tilt '+tilt+'° · '+(ok?'PASS':end<24?'STOP at '+end.toFixed(2)+' s':'MISS')
 }
 function pause(){clearInterval(timer);timer=null;$('play').textContent='Play'}
 function select(i){
@@ -109,11 +109,12 @@ function select(i){
 }
 $('play').onclick=()=>{
  if(timer)return pause()
- if(frame>=+$('seek').max||frame===159)frame=0
+ if(frame>=+$('seek').max||first)frame=0
+ first=false
  draw()
  timer=setInterval(()=>{frame++;draw();if(frame>=+$('seek').max)pause()},100)
 }
-$('seek').oninput=e=>{pause();frame=+e.target.value;draw()}
+$('seek').oninput=e=>{pause();first=false;frame=+e.target.value;draw()}
 $('trial').onchange=e=>{trial=Math.max(0,Math.min(n-1,Math.round(+e.target.value)));e.target.value=trial;select(scenario)}
 $('swap').onclick=()=>{select(scenario===5?6:5);$('scene').scrollIntoView({block:'center'})}
 window.onresize=()=>{chart();draw()}
