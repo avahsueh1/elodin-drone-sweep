@@ -1,0 +1,39 @@
+name: Drone quaternion regression
+on:
+  push:
+    branches: [validation/drone-quaternions]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      JAX_ENABLE_X64: 'true'
+      JAX_PLATFORMS: cpu
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: avahsueh1/elodin
+          ref: a0929f77bafcd45ad69fc22d987668bab0a575df
+          sparse-checkout: |
+            examples/drone
+            assets
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.9'
+      - run: |
+          git lfs pull --include=assets/edu-450-v2-drone.glb
+          python -m pip install -q elodin==0.23.0
+      - name: Require failures before each fix and pass the full suite after
+        run: |
+          set -euo pipefail
+          for rev in 23aba94f99cdb532301a8b5138360079c86c4c30 4d2cf65f68862ab3eaeea4d8bf83db51156419d6; do
+            git fetch --depth 1 origin "$rev"
+            git restore --source=HEAD examples/drone/util.py
+            git restore --source="$rev" examples/drone/test_util.py
+            echo "Testing $rev"
+            if python -m pytest -q examples/drone/test_util.py -k 'roundoff or small_axis_angle'; then exit 1; else test $? -eq 1; fi
+            git restore --source="$rev" examples/drone/util.py
+            python -m pytest -q examples/drone
+          done
