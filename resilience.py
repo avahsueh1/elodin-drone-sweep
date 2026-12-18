@@ -2,13 +2,13 @@
 
 import argparse
 import csv
-from pathlib import Path
 import json
+from pathlib import Path
 
 import numpy as np
 
-from model import CURVE, KT, INERTIA, advance_quaternion, rotate
-from navigation import ALLOCATE, MIX, DT
+from model import CURVE, INERTIA, KT, advance_quaternion, rotate
+from navigation import ALLOCATE, DT, MIX
 
 # Wind multiplier, GPS outage seconds, inertial bridging, rotor 1 effectiveness.
 CASES = {
@@ -153,19 +153,19 @@ def simulate(count, seed, step=None):
         raise ValueError("Nonfinite state")
     passed = live & (peak_z <= 0.5) & (tail <= 0.75)
     rows = [
-        dict(
-            case=name,
-            trial=i % count,
-            passed=bool(passed[i]),
-            stop_s=stop[i],
-            peak_z_error_m=peak_z[i],
-            peak_tilt_deg=peak_tilt[i],
-            peak_radius_after_8s_m=peak_xy[i],
-            final_window_m=tail[i] if live[i] else None,
-            horizontal_estimate_rmse_m=np.sqrt(sum_sq[i] / (100 * SECONDS))
+        {
+            "case": name,
+            "trial": i % count,
+            "passed": bool(passed[i]),
+            "stop_s": stop[i],
+            "peak_z_error_m": peak_z[i],
+            "peak_tilt_deg": peak_tilt[i],
+            "peak_radius_after_8s_m": peak_xy[i],
+            "final_window_m": tail[i] if live[i] else None,
+            "horizontal_estimate_rmse_m": np.sqrt(sum_sq[i] / (100 * SECONDS))
             if live[i]
             else None,
-        )
+        }
         for i, name in enumerate(np.repeat(list(CASES), count))
     ]
     return rows, trace
@@ -191,12 +191,12 @@ def main():
         writer = csv.DictWriter(f, fieldnames=rows[0])
         writer.writeheader()
         writer.writerows(rows)
-    meta = dict(
-        seed=args.seed,
-        count=args.count,
-        cases=CASES,
-        backend="Elodin" if step else "NumPy",
-    )
+    meta = {
+        "seed": args.seed,
+        "count": args.count,
+        "cases": CASES,
+        "backend": "Elodin" if step else "NumPy",
+    }
     (args.out / "metadata.json").write_text(json.dumps(meta, indent=2))
     np.savez_compressed(args.out / "tracks.npz", tracks=trace)
     for case in CASES:

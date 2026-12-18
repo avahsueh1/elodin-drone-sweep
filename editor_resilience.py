@@ -1,14 +1,15 @@
 """Record a representative GPS recovery in the Elodin editor."""
 
+import json
 from dataclasses import dataclass, field
 from pathlib import Path
-import json
 from typing import Annotated
+
 import elodin as el
-import elodin.ui as ui
 import jax
 import jax.numpy as jnp
 import numpy as np
+from elodin import ui
 
 Frame = Annotated[jax.Array, el.Component("frame", el.ComponentType.F64)]
 Radius = Annotated[jax.Array, el.Component("radius", el.ComponentType.F64)]
@@ -90,12 +91,12 @@ def main():
     run.run(len(poses) - 1)
     actual = np.stack(run.history(["drone.world_pos"])["drone.world_pos"].to_list())
     np.testing.assert_allclose(actual, poses, rtol=0, atol=1e-9)
-    result = dict(
-        case="bridge8",
-        trial=trial,
-        frames=len(actual),
-        max_abs_error=float(abs(actual - poses).max()),
-    )
+    result = {
+        "case": "bridge8",
+        "trial": trial,
+        "frames": len(actual),
+        "max_abs_error": float(abs(actual - poses).max()),
+    }
     print(result)
     (out / "verification.json").write_text(json.dumps(result, indent=2))
 

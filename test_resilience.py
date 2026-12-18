@@ -1,5 +1,6 @@
 import numpy as np
-from resilience import simulate, fuse, CASES
+
+from resilience import CASES, fuse, simulate
 
 
 def test_missing_fix_is_ignored():

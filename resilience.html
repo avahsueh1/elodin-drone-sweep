@@ -1,0 +1,121 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hover without GPS · Ava Hsueh</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#132f34;font:16px/1.55 system-ui}main{max-width:1150px;margin:auto;padding:25px 4% 70px}header,.line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header,small,b,button,output{font:600 13px/1.5 ui-monospace,Consolas,monospace}header{border-bottom:1px solid #aec1bb;padding:0 0 16px;letter-spacing:1px}a{color:#086759;text-underline-offset:4px}h1,h2{letter-spacing:-.045em;line-height:1.08}h1{font-size:clamp(38px,6vw,74px);margin:40px 0 20px}h2{font-size:32px;margin:0 0 18px}p{max-width:72ch}#intro{font-size:20px;margin-bottom:30px}.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:22px}.panel{background:#102d34;color:white;padding:20px;border-radius:15px;min-width:0}.panel small{color:#74e6c2}button,input{cursor:pointer;accent-color:#158373}button,input[type=number]{border:1px solid #a6bbb5;border-radius:6px;padding:6px 10px;background:white;color:#13343a}input[type=number]{width:68px;font-size:16px}.panel button{background:#92f3cf;border:0}canvas,video{width:100%;display:block}canvas{height:300px}video{border-radius:10px;background:#102d34}#seek{flex:1;min-width:70px}#telemetry{min-height:45px;margin:10px 0 0;display:block}#list button,.head{display:grid;width:100%;grid-template-columns:1.9fr 1fr 1fr .65fr;text-align:right;align-items:center;gap:4px;padding:8px 6px;border:0;border-radius:4px;background:none;border-bottom:1px solid #d4dcd4}.head{font-size:11px}#list button:hover{background:#e1eee7}#list button[aria-pressed=true]{background:#b9f1d7}#list span:first-child,.head span:first-child{text-align:left}i{font-style:normal;background:linear-gradient(90deg,#94d2c1 var(--w),transparent 0);padding:2px}section{margin-top:42px;padding-top:30px;border-top:1px solid #aec1bb}.pair{display:grid;grid-template-columns:1fr 1fr;gap:25px}article{min-width:0}#caption{min-height:48px}#chart{height:180px}li{margin:6px 0}footer{margin-top:30px} @media(max-width:815px){.grid,.pair{grid-template-columns:1fr}main{padding:18px 4%}.panel{padding:14px}canvas{height:250px}#list button{font-size:12px}}
+</style><main><header><span>AVA HSUEH / FLIGHT DYNAMICS</span><a href="https://github.com/avahsueh1/elodin-drone-sweep/tree/research/drone-resilience">SOURCE ↗</a></header>
+<h1>Eight seconds without GPS</h1>
+<p id="intro"></p>
+<div class="grid"><article class="panel"><div class="line"><small id="name"></small><label>Trial <input type="number" min="0" id="trial"></label></div>
+<canvas id="scene" aria-label="Projected flight path with ideal hover point at the origin"></canvas>
+<div class="line"><small>━ True path</small><small style="color:#ffb866">┄ Estimated XY</small><small id="gps"></small></div>
+<div class="line"><button id="play">Play</button><input type="range" id="seek" aria-label="Flight time" min="0" value="159" max="239"><output id="time"></output></div>
+<output id="telemetry"></output></article>
+<article><b id="count"></b><div class="head"><span>SELECT CASE</span><span>PASS</span><span>PEAK m</span><span>STOP</span></div><div id="list"></div>
+<p id="caption"></p></article></div>
+<section><h2>What happens when the signal returns?</h2>
+<p>Each trial starts from the same state and uses the same sensor noise across all ten cases. The two lines below compare the selected trial during an eight-second outage. Shading marks the missing fixes. Change the trial number above to replay another pair.</p>
+<canvas id="chart" aria-label="Horizontal displacement over time for matching coast and inertial flights"></canvas>
+<div class="line"><b style="color:#ae5316">━ Coast at last velocity</b><b style="color:#066657">━ Integrate accelerometer</b><button id="swap">Compare matched flight</button></div>
+<p id="paired"></p></section>
+<section class="pair"><article><h2>How I tested it</h2>
+<p>Elodin integrates the position and orientation of a simulated 1 kg quadcopter at 100 Hz. I asked it to hover at 10 m for 24 seconds. Wind starts at 3 s and gusts from 9 to 12 s. At 8 s, I interrupt GPS or reduce one rotor’s output.</p>
+<p>With GPS, the estimate moves 35% toward each measured horizontal position and 55% toward each measured velocity at 5 Hz. During an outage, coasting holds velocity constant. Inertial bridging uses a gyroscope to track orientation and rotates accelerometer readings into world coordinates.</p>
+<b>vₖ₊₁ = vₖ + 0.01 · (R(q̂ₖ) fₖ)ₓᵧ</b>
+<p>Bias accumulates over time. Even a small tilt error can turn part of gravity into apparent horizontal acceleration. GPS corrections resume at 12 or 16 seconds.</p></article>
+<article><h2>Reading the results</h2>
+<p>A pass requires altitude within 0.5 m throughout and horizontal distance within 0.75 m for the final five seconds. Tilt above 75° or ground contact ends a flight. Stopped flights count as failures.</p>
+<p>Peak is the median across trials of each flight’s largest horizontal distance from 8 s to its last valid observation, including the terminal step. Early stops shorten exposure. The chart shows 10 Hz samples rounded to centimeters. Scores use the original 100 Hz data.</p>
+<p>The vertical sensor is ideal and initial orientation is close to known. I varied initial conditions and measurement errors with a fixed wind profile per case. These results apply to this controller and simulation. Real flights would need separate validation.</p>
+<a href="trials.csv">Trial data</a> · <a href="metadata.json">Parameters</a> · <a href="verification.json">Replay check</a></article></section>
+<section><h2>Inside the Elodin editor</h2><p id="replay"></p>
+<p>These two earlier editor recordings show nominal maneuvers and rotor motion. Use the interactive plots above for the outage experiments.</p>
+<div class="pair"><article><video controls preload="metadata" src="drone-turn-return-discord.mp4"></video><b>90° turn and return · 2× replay</b></article><article><video controls preload="metadata" src="drone-rotors-discord.mp4"></video><b>Rotor motion · 2× and 100× slow motion</b></article></div></section>
+<section><h2>Seven contributions merged into Elodin</h2><p>Elodin is an open-source simulator that lets engineers test vehicles and their controllers in software. My contributions cover how a drone turns, how it senses motion and how developers check the simulation.</p><ul id="prs"></ul>
+<p>Two further submissions address <a href="https://github.com/elodin-sys/elodin/pull/1179">roundoff near vertical pitch</a> and <a href="https://github.com/elodin-sys/elodin/pull/1180">tiny rotations</a>.</p></section></main><script>
+const data=__DATA__,bytes=Uint8Array.from(atob('__TRACKS__'),c=>c.charCodeAt(0)),tracks=new Int16Array(bytes.buffer)
+const $=id=>document.getElementById(id), n=data.meta.count,g=data.groups, labels=['Calm','Wind','Double wind','4s · coast','4s · inertial','8s · coast','8s · inertial','Rotor at 80%','Rotor at 50%','Rotor off']
+let scenario=6,trial=data.trial,frame=159,timer
+const pct=i=>(100*g[i][0]/n).toFixed(1)+'%'
+$('trial').max=n-1
+$('trial').value=trial
+$('count').textContent=(10*n).toLocaleString('en-US')+' SIMULATIONS / '+n+' PER CASE'
+$('intro').textContent='I tested how a quadcopter holds position in wind when it loses GPS. Using inertial sensors during the gap raised the pass rate from '+pct(5)+' to '+pct(6)+' across '+n+' matched starts.'
+$('replay').textContent='I recorded trial '+trial+' from the eight-second inertial group in a 3D Elodin replay. I chose the middle-ranked flight by sampled peak displacement and checked every recorded pose against its source.'
+$('paired').textContent='The median peak distance from the hover target fell from '+g[5][1]+' m to '+g[6][1]+' m. Even with inertial estimates, '+(n-g[6][0])+' flights missed the criteria. With one rotor at half output, '+g[8][0]+' of '+n+' passed.'
+labels.forEach((label,i)=>{
+ const b=document.createElement('button')
+ b.innerHTML='<span>'+label+'</span><i style="--w:'+pct(i)+'">'+pct(i)+'</i><span>'+g[i][1].toFixed(2)+'</span><span>'+g[i][2]+'</span>'
+ b.onclick=()=>select(i)
+ $('list').appendChild(b)
+})
+for(const [id,title] of Object.entries({1013:'Clarified PyPI installation instructions',1014:'Corrected the yaw sign in the motor mixer',1017:'Corrected the filter sampling frequency',1018:'Added frequency-response checks for the filter',1019:'Corrected motor reaction torque scaling',1027:'Fixed rotor animation',1048:'Separated random sensor bias and noise'}))
+ $('prs').innerHTML+='<li><a href="https://github.com/elodin-sys/elodin/pull/'+id+'">#'+id+'</a> · '+title+'</li>'
+function setup(id){
+ const el=$(id),w=el.clientWidth,h=el.clientHeight
+ el.width=w*2; el.height=h*2
+ const c=el.getContext('2d');c.scale(2,2);c.font='12px Consolas, monospace'
+ return [c,w,h]
+}
+function point(s,f){
+ let k=((s*n+trial)*240+f)*5
+ return [tracks[k]/100,tracks[k+1]/100,tracks[k+2]/100,tracks[k+3]/100,tracks[k+4]/100]
+}
+function line(c,points,color,size=1){
+ c.strokeStyle=color;c.lineWidth=size;c.beginPath()
+ points.forEach(([x,y],j)=>j?c.lineTo(x,y):c.moveTo(x,y));c.stroke()
+}
+const seq=(len,fn)=>Array.from({length:len},(_,i)=>fn(i))
+function chart(){
+ let [c,w,h]=setup('chart')
+ let series=[5,6].map(s=>seq(240,i=>Math.hypot(...point(s,i).slice(0,2))))
+ let peak=Math.ceil(Math.max(...series.flat())),x=t=>40+(w-54)*t/24,y=d=>h-26-(h-40)*d/peak
+ c.fillStyle='#f5debd';c.fillRect(x(8),12,x(16)-x(8),h-38)
+ c.fillStyle='#274646'
+ for(let d of [0,peak/2,peak]){line(c,[[40,y(d)],[w-14,y(d)]],'#bdd0c7');c.fillText(d+'m',1,y(d)+4)}
+ for(let t=0;t<=24;t+=4)c.fillText(t+'s',x(t)-10,h-5)
+ series.forEach((a,i)=>line(c,a.map((d,j)=>[x((j+1)/10),y(d)]),i?'#066657':'#ae5316',2.5))
+}
+function draw(){
+ let [c,w,h]=setup('scene'),s=scenario,[ok,end,peak,tilt]=data.metrics[s*n+trial]
+ let arr=seq(+$('seek').max+1,i=>point(s,i)), span=Math.max(1,...arr.flatMap(([x,y,z,a,b])=>[Math.hypot(x,y),Math.hypot(a,b),Math.abs(z-10)*1.8]))
+ let scale=Math.min(w*.44,h*.62)/span
+ const project=(x,y,z=10)=>[w/2+(.8*x+.6*y)*scale,h/2+(.36*x-.48*y-(z-10)*.8)*scale]
+ const unit=span>10?5:span>4?2:span>2?1:.5
+ for(let i=-10;i<=10;i++){
+ line(c,[project(i*unit,-span*2),project(i*unit,span*2)],i?'#20424a':'#45747c')
+ line(c,[project(-span*2,i*unit),project(span*2,i*unit)],i?'#20424a':'#45747c')
+ }
+ c.fillStyle='#b2ced1';c.fillText('Grid '+unit+' m  /  target +',4,18)
+ let path=arr.slice(0,frame+1),[x,y,z]=arr[frame],p=project(x,y,z)
+ line(c,path.map(([x,y,z])=>project(x,y,z)),'#74e6c2',2.5)
+ c.setLineDash([4,4]);line(c,path.map(([x,y,z,a,b])=>project(a,b,z)),'#ffb866',1.7);c.setLineDash([])
+ c.fillStyle='white';c.font='22px monospace';c.fillText('+',w/2-7,h/2+7)
+ c.beginPath();c.arc(...p,5,0,Math.PI*2);c.fillStyle='#74e6c2';c.fill()
+ $('time').textContent=Math.min(end,(frame+1)/10).toFixed(2)+' s'
+ $('seek').value=frame
+ let duration=Object.values(data.meta.cases)[s][1]
+ $('gps').textContent=frame>=80&&frame<80+duration*10?'GPS OUT':'GPS ON'
+ $('telemetry').textContent='Height '+z.toFixed(2)+' m · Radius '+Math.hypot(x,y).toFixed(2)+' m · Peak tilt '+tilt+'° · '+(ok?'PASS':end<24?'STOP at '+end+' s':'MISS')
+}
+function pause(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+function select(i){
+ pause();scenario=i
+ const end=data.metrics[i*n+trial][1]
+ $('seek').max=Math.ceil(end*100/10-1e-7)-1
+ frame=Math.min(frame,+$('seek').max)
+ $('name').textContent=labels[i].toUpperCase()
+ Array.from($('list').children).forEach((el,j)=>el.setAttribute('aria-pressed',i===j))
+ $('caption').textContent=g[i][0]+' of '+n+' passed. '+g[i][2]+' stopped early. Select a row to compare the same starting conditions.'
+ chart();draw()
+}
+$('play').onclick=()=>{
+ if(timer)return pause()
+ if(frame>=+$('seek').max||frame===159)frame=0
+ draw()
+ timer=setInterval(()=>{frame++;draw();if(frame>=+$('seek').max)pause()},100)
+}
+$('seek').oninput=e=>{pause();frame=+e.target.value;draw()}
+$('trial').onchange=e=>{trial=Math.max(0,Math.min(n-1,Math.round(+e.target.value)));e.target.value=trial;select(scenario)}
+$('swap').onclick=()=>{select(scenario===5?6:5);$('scene').scrollIntoView({block:'center'})}
+window.onresize=()=>{chart();draw()}
+select(6)
+</script></html>

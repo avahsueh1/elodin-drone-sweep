@@ -19,6 +19,9 @@ jobs:
         with:
           sparse-checkout: |
             native
+            vendor
+            results/editor-maneuver
+            results/editor-rotors
             .github
       - uses: actions/setup-python@v5
         with:
@@ -31,6 +34,9 @@ jobs:
       - run: python -m pytest -q test_resilience.py
       - run: python resilience.py --elodin
       - run: python editor_resilience.py
+      - run: |
+          python report_resilience.py
+          cp recovery.kdl results/resilience/
       - run: tar --sparse --format=pax -czf results/resilience/editor-db.tar.gz -C results/resilience db
       - uses: actions/upload-artifact@v4
         if: always()
@@ -38,6 +44,9 @@ jobs:
           name: resilience
           path: |
             results/resilience/*.gz
+            results/resilience/*.html
+            results/resilience/*.mp4
+            results/resilience/*.kdl
             results/resilience/*.npz
             results/resilience/*.csv
             results/resilience/*.json
