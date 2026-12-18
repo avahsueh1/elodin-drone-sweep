@@ -47,7 +47,17 @@ def main():
         )
 
     world = el.World()
-    world.spawn([el.Body(), Replay()], name="drone")
+    world.spawn(
+        [
+            el.Body(
+                world_pos=el.SpatialTransform(
+                    angular=el.Quaternion(frames[0, :4]), linear=frames[0, 4:]
+                )
+            ),
+            Replay(frame=jnp.float64(1), radius=jnp.linalg.norm(frames[0, 4:6])),
+        ],
+        name="drone",
+    )
     world.schematic(
         ui.schematic(
             ui.hsplit(
@@ -73,11 +83,11 @@ def main():
         replay,
         simulation_rate=10.0,
         telemetry_rate=10.0,
-        max_ticks=len(poses),
+        max_ticks=len(poses) - 1,
         db_path=str(out / "db"),
         backend="jax",
     )
-    run.run(len(poses))
+    run.run(len(poses) - 1)
     actual = np.stack(run.history(["drone.world_pos"])["drone.world_pos"].to_list())
     np.testing.assert_allclose(actual, poses, rtol=0, atol=1e-9)
     result = dict(
