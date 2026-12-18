@@ -1,0 +1,39 @@
+name: Resilience study
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/drone-resilience]
+    paths: ['resilience.py', 'editor_resilience.py', '.github/workflows/resilience.yml', 'test_resilience.py']
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      JAX_PLATFORMS: cpu
+      JAX_ENABLE_X64: 'true'
+      ELODIN_ASSETS: ${{ github.workspace }}/.tools/editor-assets
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.9'
+      - run: |
+          python -m pip install -r native/requirements-lock.txt
+          python -m pip install elodin==0.21.1
+          mkdir -p "$ELODIN_ASSETS"
+          curl -fL https://media.githubusercontent.com/media/elodin-sys/elodin/f2c307d02f982cd6cd6ec8b15bca7ff6b6694827/assets/edu-450-v2-drone.glb -o "$ELODIN_ASSETS/edu-450-v2-drone.glb"
+      - run: python -m pytest -q test_resilience.py
+      - run: python resilience.py --elodin
+      - run: python editor_resilience.py
+      - run: tar --sparse --format=pax -czf results/resilience/editor-db.tar.gz -C results/resilience db
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resilience
+          path: |
+            results/resilience/*.gz
+            results/resilience/*.npz
+            results/resilience/*.csv
+            results/resilience/*.json
