@@ -22,3 +22,6 @@ results/editor-rotors/physics-db/
 results/editor-rotors/editor-db.tar.gz
 results/editor-rotors/*.log
 results/resilience/
+results/fault-hover/replay.npz
+results/fault-hover/flights.csv
+results/fault-native/
