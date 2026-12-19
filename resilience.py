@@ -33,13 +33,13 @@ def fuse(position, velocity, fix, speed, valid):
     velocity += np.where(valid[:, None], 0.55 * (speed - velocity), 0)
 
 
-def simulate(count, seed, step=None):
+def simulate(count, seed, step=None, *, cases=CASES, motor=0, controller=None):
     rng = np.random.default_rng(seed)
-    wind, duration, bridge, strength = np.repeat(list(CASES.values()), count, axis=0).T
+    wind, duration, bridge, strength = np.repeat(list(cases.values()), count, axis=0).T
     n = len(wind)
 
     def noise(sd, dims):
-        return np.tile(rng.normal(0, sd, (count, dims)), (len(CASES), 1))
+        return np.tile(rng.normal(0, sd, (count, dims)), (len(cases), 1))
 
     def unit(x):
         return x / np.maximum(np.linalg.norm(x, axis=1, keepdims=True), 1e-12)
@@ -97,13 +97,15 @@ def simulate(count, seed, step=None):
         torque[:, 2] = -0.12 * gyro[:, 2]
         collective = vertical / np.maximum(rotate(qhat, z)[:, 2], 0.6)
         demand = np.column_stack((collective, torque)) @ ALLOCATE
+        if controller is not None:
+            demand = controller(tick, demand, gyro, rpm)
         requested = np.clip(
             np.sqrt(np.maximum(0, demand) / KT), CURVE[0, 3], CURVE[-1, 3]
         )
         rpm += DT / (0.1 + DT) * (requested - rpm)
         rotor = rpm**2 * KT
         if t >= FAULT:
-            rotor[:, 0] *= strength
+            rotor[np.arange(n), motor] *= strength
         wrench = rotor @ MIX
         air = v.copy()
         if t >= 3:
@@ -166,7 +168,7 @@ def simulate(count, seed, step=None):
             if live[i]
             else None,
         }
-        for i, name in enumerate(np.repeat(list(CASES), count))
+        for i, name in enumerate(np.repeat(list(cases), count))
     ]
     return rows, trace
 
