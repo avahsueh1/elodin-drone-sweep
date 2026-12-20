@@ -1,0 +1,35 @@
+name: Adaptive motor 1 landing
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/adaptive-motor-1]
+    paths: ['adaptive_motor.py', 'test_adaptive_motor.py', 'motor1_guess.json', 'plan_fixed.py', 'fixed_plans.json', 'model.py', 'navigation.py', 'navigation_elodin.py', 'fault_hover.py', 'fixed_feedback.py', 'test_fixed_feedback.py', 'landing.py', 'rotor_out.py', 'touchdown_spin.py', 'resilience.py', 'test_touchdown_spin.py', '.github/workflows/adaptive-motor-1.yml']
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      JAX_PLATFORMS: cpu
+      JAX_ENABLE_X64: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            native
+            vendor
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.9'
+      - run: |
+          python -m pip install -r native/requirements-lock.txt
+          python -m pip install elodin==0.21.1 casadi==3.8.2
+      - run: python -m pytest -q test_landing.py test_fixed_feedback.py test_adaptive_motor.py
+      - run: python adaptive_motor.py --elodin --workers 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adaptive-motor-1-trials
+          path: results/adaptive-motor-1/trials.csv
