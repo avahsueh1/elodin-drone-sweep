@@ -27,3 +27,5 @@ results/fault-hover/flights.csv
 results/fault-native/
 results/rotor-out/
 results/rotor-native/
+results/emergency-landing/
+results/native-landing/
