@@ -34,7 +34,15 @@ def fuse(position, velocity, fix, speed, valid):
 
 
 def simulate(
-    count, seed, step=None, *, cases=CASES, motor=0, controller=None, feedback=None
+    count,
+    seed,
+    step=None,
+    *,
+    cases=CASES,
+    motor=0,
+    controller=None,
+    feedback=None,
+    descent=None,
 ):
     rng = np.random.default_rng(seed)
     wind, duration, bridge, strength = np.repeat(list(cases.values()), count, axis=0).T
@@ -92,6 +100,8 @@ def simulate(
         integral = np.clip(integral - DT * xy, -2, 2)
         command = np.clip(-1.15 * xy - 1.85 * vel + 0.24 * integral, -2, 2)
         vertical = 9.81 + 5 * (10 - p[:, 2]) - 3.6 * v[:, 2]
+        if descent is not None:
+            vertical = descent(tick, vertical, p[:, 2], v[:, 2], qhat)
         desired = unit(np.column_stack((command, vertical)))
         inverse = qhat.copy()
         inverse[:, 1:] *= -1
