@@ -1,0 +1,33 @@
+name: Three-rotor landing without yaw braking
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/rotors-only]
+    paths: ['rotors_only.py', 'test_rotors_only.py', 'landing.py', 'rotor_out.py', 'touchdown_spin.py', 'resilience.py', 'test_touchdown_spin.py', '.github/workflows/rotors-only.yml']
+permissions:
+  contents: read
+jobs:
+  study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      JAX_PLATFORMS: cpu
+      JAX_ENABLE_X64: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            native
+            vendor
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.9'
+      - run: |
+          python -m pip install -r native/requirements-lock.txt
+          python -m pip install elodin==0.21.1
+      - run: python -m pytest -q test_resilience.py test_fault_hover.py test_rotor_out.py test_landing.py test_touchdown_spin.py test_spin_braking.py test_rotors_only.py
+      - run: python rotors_only.py --elodin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rotors-only-trials
+          path: results/rotors-only/trials.csv

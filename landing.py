@@ -81,6 +81,7 @@ def study(count, seed, step=None, *, strategies=MODES, factory=Landing):
         motor=motor,
         feedback=controller,
         descent=controller.descent,
+        moment_offset=getattr(controller, "moment_offset", None),
         yaw_torque=getattr(controller, "yaw_torque", None),
         yaw_drag=getattr(controller, "yaw_drag", None),
     )

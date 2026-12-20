@@ -45,6 +45,7 @@ def simulate(
     descent=None,
     yaw_drag=None,
     yaw_torque=None,
+    moment_offset=None,
 ):
     rng = np.random.default_rng(seed)
     wind, duration, bridge, strength = np.repeat(list(cases.values()), count, axis=0).T
@@ -126,6 +127,9 @@ def simulate(
         if t >= FAULT:
             rotor[np.arange(n), motor] *= strength
         wrench = rotor @ MIX
+        if moment_offset is not None:
+            # Common translation of parallel thrust axes. No yaw component.
+            wrench[:, 1:3] += moment_offset * wrench[:, :1]
         if yaw_drag is not None:
             # Optional quadratic body yaw resistance (N m per (rad/s)^2).
             wrench[:, 3] -= yaw_drag * omega[:, 2] * np.abs(omega[:, 2])
