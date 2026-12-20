@@ -44,6 +44,7 @@ def simulate(
     feedback=None,
     descent=None,
     yaw_drag=None,
+    yaw_torque=None,
 ):
     rng = np.random.default_rng(seed)
     wind, duration, bridge, strength = np.repeat(list(cases.values()), count, axis=0).T
@@ -128,6 +129,8 @@ def simulate(
         if yaw_drag is not None:
             # Optional quadratic body yaw resistance (N m per (rad/s)^2).
             wrench[:, 3] -= yaw_drag * omega[:, 2] * np.abs(omega[:, 2])
+        if yaw_torque is not None:
+            wrench[:, 3] += yaw_torque
         air = v.copy()
         if t >= 3:
             air[:, 0] -= wind * (1.8 + 0.5 * np.sin(t))

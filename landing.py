@@ -81,6 +81,7 @@ def study(count, seed, step=None, *, strategies=MODES, factory=Landing):
         motor=motor,
         feedback=controller,
         descent=controller.descent,
+        yaw_torque=getattr(controller, "yaw_torque", None),
         yaw_drag=getattr(controller, "yaw_drag", None),
     )
     rows = []
