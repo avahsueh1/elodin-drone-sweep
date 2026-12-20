@@ -68,11 +68,11 @@ class Landing(Recovery):
         super().record(tick, w, v, p, q, rotor, live)
 
 
-def study(count, seed, step=None):
-    cases = {f"{m}_m{i + 1}": (1, 0, True, 0) for m in MODES for i in range(4)}
-    motor = np.tile(np.repeat(np.arange(4), count), len(MODES))
-    modes = np.repeat(MODES, 4 * count)
-    controller = Landing(modes)
+def study(count, seed, step=None, *, strategies=MODES, factory=Landing):
+    cases = {f"{m}_m{i + 1}": (1, 0, True, 0) for m in strategies for i in range(4)}
+    motor = np.tile(np.repeat(np.arange(4), count), len(strategies))
+    modes = np.repeat(strategies, 4 * count)
+    controller = factory(modes)
     raw, tracks = simulate(
         count,
         seed,
@@ -81,6 +81,7 @@ def study(count, seed, step=None):
         motor=motor,
         feedback=controller,
         descent=controller.descent,
+        yaw_drag=getattr(controller, "yaw_drag", None),
     )
     rows = []
     for i, r in enumerate(raw):

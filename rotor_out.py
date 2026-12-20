@@ -64,7 +64,6 @@ MODES = {
 
 class Recovery:
     def __init__(self, modes):
-        len(modes)
         self.tau, self.floor, self.lean, self.boost, self.cut, self.delay = np.array(
             [MODES[x] for x in modes]
         ).T
@@ -73,6 +72,9 @@ class Recovery:
         self.policy = gains()
         self.late = gains(True)
         self.history = []
+
+    def position_mix(self, tick, idx, spin):
+        return np.clip((spin - 1.35) / 0.9, 0.0, 1.0)
 
     def __call__(self, tick, demand, gyro, rpm, xy, vel, qhat, integral):
         d = self.detector
@@ -118,7 +120,7 @@ class Recovery:
         # Blend tilt stabilization and position control by measured spin.
         slot = np.clip(np.rint(abs(gyro[idx, 2]) / 0.00475).astype(int), 0, 2400)
         k = self.policy[slot]
-        mix = np.clip((abs(gyro[idx, 2]) - 1.35) / 0.9, 0.0, 1.0)[:, None, None]
+        mix = self.position_mix(tick, idx, abs(gyro[idx, 2]))[:, None, None]
         state[:, :2] *= np.minimum(
             1, self.cut[idx] / np.maximum(0.01, np.linalg.norm(state[:, :2], axis=1))
         )[:, None]
