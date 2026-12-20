@@ -33,7 +33,9 @@ def fuse(position, velocity, fix, speed, valid):
     velocity += np.where(valid[:, None], 0.55 * (speed - velocity), 0)
 
 
-def simulate(count, seed, step=None, *, cases=CASES, motor=0, controller=None):
+def simulate(
+    count, seed, step=None, *, cases=CASES, motor=0, controller=None, feedback=None
+):
     rng = np.random.default_rng(seed)
     wind, duration, bridge, strength = np.repeat(list(cases.values()), count, axis=0).T
     n = len(wind)
@@ -99,10 +101,15 @@ def simulate(count, seed, step=None, *, cases=CASES, motor=0, controller=None):
         demand = np.column_stack((collective, torque)) @ ALLOCATE
         if controller is not None:
             demand = controller(tick, demand, gyro, rpm)
+        if feedback is not None:
+            demand = feedback(tick, demand, gyro, rpm, xy, vel, qhat, integral)
         requested = np.clip(
             np.sqrt(np.maximum(0, demand) / KT), CURVE[0, 3], CURVE[-1, 3]
         )
-        rpm += DT / (0.1 + DT) * (requested - rpm)
+        if feedback is not None:
+            rpm = feedback.update(rpm, requested)
+        else:
+            rpm += DT / (0.1 + DT) * (requested - rpm)
         rotor = rpm**2 * KT
         if t >= FAULT:
             rotor[np.arange(n), motor] *= strength
@@ -135,6 +142,8 @@ def simulate(count, seed, step=None, *, cases=CASES, motor=0, controller=None):
             np.where(live[:, None], a, b)
             for a, b in zip((new_p, new_v, new_q, new_w), (p, v, q, omega))
         ]
+        if feedback is not None:
+            feedback.record(tick, omega, v, p, q, rotor, live)
         accel = force
         tilt = np.rad2deg(np.arccos(np.clip(rotate(q, z)[:, 2], -1, 1)))
         radius = np.linalg.norm(p[:, :2], axis=1)
