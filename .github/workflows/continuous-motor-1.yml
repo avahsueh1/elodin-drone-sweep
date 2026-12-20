@@ -1,0 +1,43 @@
+name: Continuous motor 1 replanning
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/continuous-motor-1]
+    paths: ['continuous_motor.py', 'heading_guess.json', 'test_continuous_motor.py', 'adaptive_motor.py', 'test_adaptive_motor.py', 'motor1_guess.json', 'plan_fixed.py', 'fixed_plans.json', 'model.py', 'navigation.py', 'navigation_elodin.py', 'fault_hover.py', 'fixed_feedback.py', 'test_fixed_feedback.py', 'landing.py', 'rotor_out.py', 'touchdown_spin.py', 'resilience.py', 'test_touchdown_spin.py', '.github/workflows/continuous-motor-1.yml']
+permissions:
+  contents: read
+jobs:
+  study:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - batch: original
+            seeds: "18433 56113 97003"
+          - batch: repeat
+            seeds: "31691 64123 82009"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      JAX_PLATFORMS: cpu
+      JAX_ENABLE_X64: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            native
+            vendor
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.9'
+      - run: |
+          python -m pip install -r native/requirements-lock.txt
+          python -m pip install elodin==0.21.1 casadi==3.8.2
+      - run: python -m pytest -q test_landing.py test_continuous_motor.py
+      - run: python continuous_motor.py --elodin --workers 3 --seeds ${{ matrix.seeds }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: continuous-motor-1-${{ matrix.batch }}
+          path: results/continuous-motor-1/trials.csv
