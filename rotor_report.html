@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One rotor out · Flight lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5ee;color:#18343a;font:16px/1.5 system-ui}main{width:min(980px,92%);margin:28px auto 64px}header,.row{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:12px}header{border-bottom:1px solid #afc1bb;padding-bottom:14px;font:600 13px monospace;letter-spacing:.07em}a{color:#116651}h1{font-size:clamp(34px,6vw,64px);line-height:1.08;letter-spacing:-.05em;margin:32px 0 12px}p{max-width:78ch}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}button,select,input{cursor:pointer;accent-color:#69e4c0}button,select{background:white;border:1px solid #bad0c8;border-radius:10px;color:#193438;font:inherit;padding:8px 14px}.grid button{text-align:left}.grid button[aria-pressed=true]{background:#b8f4d9;border-color:#2b9973}.grid b{display:block;font-size:clamp(18px,3vw,32px)}small{display:block}section{background:#102d34;color:#e8fffc;padding:20px;border-radius:18px}canvas{display:block;width:100%;height:355px}#seek{min-width:80px;flex:1}output{font:600 14px monospace;color:#92f1d2}#status{margin:16px 0 0;display:block}#play{min-width:88px;background:#7de5c3}footer{border-top:1px solid #afc1bb;margin-top:24px;padding-top:16px} @media(max-width:620px){.grid{grid-template-columns:1fr;gap:6px}.grid button{display:flex;justify-content:space-between;align-items:center}.grid small{display:none}canvas{height:300px}section{padding:12px}select{max-width:100%}}
+</style>
+<main><header><span>FLIGHT LAB / ELODIN</span><a href="https://github.com/avahsueh1/elodin-drone-sweep/tree/research/rotor-out">Study source ↗</a></header>
+<h1>One rotor out</h1>
+<p>Eight seconds into a simulated hover, one rotor loses all thrust. The new controller gives up heading control and steers the thrust direction as the drone spins. Select a controller to compare the same flight.</p>
+<div class="grid" id="modes"></div>
+<section><div class="row"><select id="flight" aria-label="Representative flight"></select><output id="verdict"></output></div>
+<canvas id="plot" aria-label="Top view of horizontal position. The triangle points along the projected forward axis."></canvas>
+<div class="row"><button id="play">Play</button><input type="range" id="seek" aria-label="Replay time" min="0" step="1"><output id="time"></output></div><output id="status"></output></section>
+<p id="details"></p>
+<h2>What counts as recovery?</h2><p>Stay within half a meter of 10 m altitude throughout, finish the full 24 seconds and stay within 0.75 m of the target for the last five seconds. A tilt over 75° or ground contact ends a flight. Heading and spin have no pass threshold. Spin keeps increasing in this model, which omits rotational air drag.</p>
+<p id="source"></p><footer><a href="trials.csv">Download all scores</a> · <a href="https://github.com/avahsueh1/elodin-drone-sweep/actions/runs/50577590687">Elodin run</a></footer></main>
+<script>
+const [cases,totals,backend]=__DATA__, $=id=>document.getElementById(id), names={previous:'Previous',recovery:'Spin recovery',delay50:'Extra 50 ms'}
+let mode='recovery',timer,frame=79,series,row,scale
+for(const [motor,examples] of Object.entries(cases))examples.forEach((p,i)=>{
+ const r=p.recovery[0];$('flight').add(new Option('Rotor '+motor+' · trial '+r.trial+' · '+(i?'miss':'pass')+' with recovery',motor+'-'+i))
+})
+for(const key of Object.keys(names)){
+ const button=document.createElement('button'),[n,total]=totals[key]
+ button.innerHTML=names[key]+'<b>'+n.toLocaleString('en-US')+' / '+total.toLocaleString('en-US')+'</b><small>passed across all four positions</small>'
+ button.onclick=()=>{mode=key;select()};button.id=key;$('modes').appendChild(button)
+}
+function select(){
+ pause()
+ const [m,i]=$('flight').value.split('-'),pair=cases[m][i]
+ for(const key of Object.keys(names))$(key).setAttribute('aria-pressed',mode===key)
+ ;[row,series]=pair[mode]
+ scale=Math.ceil(Math.max(2,...Object.values(pair).flatMap(([,s])=>s.map(([x,y])=>Math.max(Math.abs(x),Math.abs(y))))))
+ $('seek').max=series.length-1;frame=Math.min(frame,series.length-1)
+ $('verdict').textContent=row.passed==='True'?'PASS':+row.stop_s<24?'STOP · '+(+row.stop_s).toFixed(2)+' s':'MISS'
+ $('details').textContent='Peak horizontal distance '+(+row.peak_radius_after_8s_m).toFixed(2)+' m. Peak tilt '+(+row.peak_tilt_deg).toFixed(1)+'°. The dashed circle marks the target radius. The arrow shows heading.'
+ draw()
+}
+function draw(){
+ const el=$('plot'),w=el.clientWidth,h=el.clientHeight;el.width=2*w;el.height=2*h
+ const c=el.getContext('2d'),s=(Math.min(w,h)-46)/(2*scale),step=Math.ceil(scale/5)
+ c.scale(2,2);c.translate(w/2,h/2);c.strokeStyle='#28525a';c.fillStyle='#bee4db'
+ c.font='12px monospace';c.fillText('XY grid · '+step+' m',-w/2+5,20-h/2)
+ for(let i=-30;i<=30;i++){c.fillStyle=i?'#24474f':'#507579';c.fillRect(-w/2,i*step*s,w,1);c.fillRect(i*step*s,-h/2,1,h)}
+ c.beginPath();c.arc(0,0,.75*s,0,Math.PI*2);c.strokeStyle='#ffe6af';c.setLineDash([4,3]);c.stroke();c.setLineDash([])
+ c.beginPath();c.lineWidth=2.5;c.strokeStyle='#6ee2bb'
+ series.slice(0,frame+1).forEach(([x,y])=>c.lineTo(x*s,-y*s));c.stroke()
+ const [x,y,z,yaw,spin]=series[frame]
+ c.translate(x*s,-y*s);c.rotate(-yaw);c.fillStyle='#ffba63';c.beginPath();c.moveTo(13,0);c.lineTo(-8,7);c.lineTo(-4,0);c.lineTo(-8,-7);c.fill()
+ $('time').textContent=Math.min(+row.stop_s,(frame+1)/10).toFixed(2)+' s'
+ $('status').textContent=(frame<80?'All rotors':'Rotor '+row.lost+' out')+' · Distance '+Math.hypot(x,y).toFixed(2)+' m · Height '+z.toFixed(2)+' m · Body spin '+Math.abs(spin).toFixed(0)+'°/s'
+ $('seek').value=frame
+}
+function pause(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+$('play').onclick=()=>{if(timer)return pause();if(frame===series.length-1)frame=0;draw();$('play').textContent='Pause';timer=setInterval(()=>{frame++;draw();if(frame===series.length-1)pause()},100)}
+$('seek').oninput=e=>{pause();frame=+e.target.value;draw()}
+$('source').textContent=backend+' tracks sampled at 10 Hz. Each example is the middle-ranked flight by peak distance among passes or misses for that rotor with spin recovery. The counts use all 256 starts per rotor, scored at 100 Hz.'
+$('flight').onchange=select;window.onresize=draw;select()
+</script></html>
